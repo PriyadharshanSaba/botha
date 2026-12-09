@@ -6,6 +6,7 @@ const links = [
   { href: "/admin", label: "Dashboard" },
   { href: "/admin/signups", label: "Subscribers" },
   { href: "/admin/onboard", label: "Onboard" },
+  { href: "/admin/invoices", label: "Invoices" },
   { href: "/admin/referrals", label: "Referrals" },
   { href: "/admin/blogs", label: "Blogs" },
   { href: "/admin/meetings", label: "Meetings" },

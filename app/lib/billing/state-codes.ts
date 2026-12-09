@@ -42,8 +42,16 @@ export const GST_STATE_CODES: Record<string, string> = {
   "Ladakh": "38",
 };
 
-/** Returns 2-digit GST state code for a state name, or null if unknown. */
+/**
+ * Returns 2-digit GST state code for a state name, or null if unknown.
+ * Exact match first, then case-insensitive ("karnataka" → "29").
+ */
 export function getStateCode(stateName: string | null | undefined): string | null {
   if (!stateName) return null;
-  return GST_STATE_CODES[stateName.trim()] ?? null;
+  const name = stateName.trim();
+  const exact = GST_STATE_CODES[name];
+  if (exact) return exact;
+  const lower = name.toLowerCase();
+  const match = Object.entries(GST_STATE_CODES).find(([n]) => n.toLowerCase() === lower);
+  return match ? match[1] : null;
 }

@@ -94,6 +94,9 @@ async function main() {
   const fresh = freshRows[0]!;
 
   // 5. Look up user + subscription (for plan name).
+  if (!fresh.userId) {
+    throw new Error(`invoice ${fresh.id} is a manual invoice (no userId) — heal-payment is subscriber-only`);
+  }
   const userRows = await drizzle.select().from(users).where(eq(users.id, fresh.userId)).limit(1);
   const user = userRows[0];
   if (!user) throw new Error(`user not found: ${fresh.userId}`);

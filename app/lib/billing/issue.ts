@@ -12,6 +12,13 @@
  *
  * Both functions are idempotent — replays return existing data, don't
  * double-write, don't bump the counter twice.
+ *
+ *   issueManualInvoice() — admin UI / scripts/issue-manual-invoice.ts.
+ *     Bills an external client with no app account (buyerType='manual',
+ *     userId NULL). Always on the CFO & services track (BV/CFO/2627/NNNN),
+ *     never the course series. Inserts an already-issued row and bumps the
+ *     'cfo' counter in one transaction. NOT idempotent — every call issues a new
+ *     invoice number, by design.
  */
 
 import crypto from "crypto";
@@ -20,13 +27,28 @@ import { db as drizzle } from "@/app/lib/db/connection";
 import { invoices, users, subscriptions } from "@/app/lib/db/schema";
 import { getPlan, type PlanId } from "@/app/lib/plans";
 import { cloneSupplier, CURRENT_SUPPLIER } from "./supplier";
-import { buildBuyerSnapshot } from "./snapshot";
+import { buildBuyerSnapshot, buildManualBuyerSnapshot } from "./snapshot";
 import { computeInvoiceTax, type TaxBreakup } from "./tax";
-import { indianFY, formatInvoiceNumber } from "./fy";
+import { indianFY, formatInvoiceNumber, counterKey, type InvoiceSeries } from "./fy";
+import {
+  validateManualInvoiceInput,
+  buildManualLineItems,
+  type IssueManualInvoiceInput,
+  type IssueManualInvoiceResult,
+} from "./manual-invoice";
 import { renderInvoiceHtml } from "./render/invoice-html";
 import { htmlToPdfBuffer } from "./render/invoice-pdf";
 import { uploadInvoicePdf } from "./storage";
-import type { InvoiceLineItem } from "@/app/lib/db/types";
+import type { InvoiceLineItem, InvoiceNotes } from "@/app/lib/db/types";
+
+export type { InvoiceSeries };
+export {
+  ManualInvoiceValidationError,
+  type ManualInvoiceBuyer,
+  type ManualInvoiceLineItemInput,
+  type IssueManualInvoiceInput,
+  type IssueManualInvoiceResult,
+} from "./manual-invoice";
 
 /* ──────────────────────────────────────────────────────────────────────── */
 /* Draft creation                                                          */
@@ -187,7 +209,7 @@ export async function issueInvoice(
 
     const counterResult = await tx.execute(sql`
       INSERT INTO invoice_counters (fy, last_seq)
-      VALUES (${fy}, 1)
+      VALUES (${counterKey("bv", fy)}, 1)
       ON CONFLICT (fy) DO UPDATE SET last_seq = invoice_counters.last_seq + 1
       RETURNING last_seq
     `);
@@ -235,6 +257,8 @@ export async function issueInvoice(
       sgstPaise: invoice.sgstPaise,
       igstPaise: invoice.igstPaise,
       totalPaise: invoice.totalPaise,
+      buyerType: invoice.buyerType,
+      narration: invoice.notes?.narration ?? null,
       razorpayOrderId: invoice.razorpayOrderId,
       razorpayPaymentId,
     });
@@ -250,4 +274,102 @@ export async function issueInvoice(
     invoiceNumber,
     alreadyIssued: false,
   };
+}
+
+/* ──────────────────────────────────────────────────────────────────────── */
+/* Manual issuance — external client, no app user                          */
+/* ──────────────────────────────────────────────────────────────────────── */
+
+export async function issueManualInvoice(
+  input: IssueManualInvoiceInput
+): Promise<IssueManualInvoiceResult> {
+  // Throws ManualInvoiceValidationError on bad input — nothing written.
+  const valid = validateManualInvoiceInput(input);
+
+  const buyer    = buildManualBuyerSnapshot(valid.buyer);
+  const supplier = cloneSupplier();
+  const { lineItems, taxablePaise } = buildManualLineItems(valid.lineItems);
+  const tax      = computeInvoiceTax(taxablePaise, buyer.stateCode, CURRENT_SUPPLIER);
+
+  const invoiceId   = `inv_${crypto.randomUUID()}`;
+  const invoiceDate = valid.invoiceDate;
+  const issuedAt    = new Date();
+  // Numbered in the FY the invoice is dated in (a backdated invoice keeps its FY).
+  const fy          = indianFY(invoiceDate);
+  // Manual invoices always belong to the CFO & services track — never the
+  // course series (BV/{FY}/…), which is reserved for subscriber checkout.
+  const series: InvoiceSeries = "cfo";
+  const notes: InvoiceNotes = {
+    series,
+    ...(valid.narration ? { narration: valid.narration } : {}),
+  };
+
+  // Counter bump + insert in one transaction → a failed insert rolls the
+  // counter back, so the series never has a gap.
+  const invoiceNumber = await drizzle.transaction(async (tx) => {
+    const counterResult = await tx.execute(sql`
+      INSERT INTO invoice_counters (fy, last_seq)
+      VALUES (${counterKey(series, fy)}, 1)
+      ON CONFLICT (fy) DO UPDATE SET last_seq = invoice_counters.last_seq + 1
+      RETURNING last_seq
+    `);
+    const seq = (counterResult.rows[0] as { last_seq: number }).last_seq;
+    const num = formatInvoiceNumber(fy, seq, series);
+
+    await tx.insert(invoices).values({
+      id: invoiceId,
+      invoiceNumber: num,
+      userId: null,
+      buyerType: "manual",
+      subscriptionId: null,
+      invoiceDate,
+      status: "issued",
+      buyerSnapshot: buyer,
+      supplierSnapshot: supplier,
+      lineItems,
+      placeOfSupply: tax.placeOfSupply,
+      taxableTotalPaise: tax.taxableTotalPaise,
+      cgstPaise: tax.cgstPaise,
+      sgstPaise: tax.sgstPaise,
+      igstPaise: tax.igstPaise,
+      totalPaise: tax.totalPaise,
+      razorpayOrderId: null,
+      razorpayPaymentId: null,
+      notes,
+      issuedAt,
+    });
+
+    return num;
+  });
+
+  // Best-effort PDF generation + R2 upload, same as issueInvoice(). Failure
+  // leaves pdf_object_key NULL; regenerate via scripts/regenerate-invoice-pdf.ts.
+  let pdfObjectKey: string | null = null;
+  try {
+    const html = renderInvoiceHtml({
+      invoiceNumber,
+      invoiceDate,
+      buyerSnapshot: buyer,
+      supplierSnapshot: supplier,
+      lineItems,
+      placeOfSupply: tax.placeOfSupply,
+      taxableTotalPaise: tax.taxableTotalPaise,
+      cgstPaise: tax.cgstPaise,
+      sgstPaise: tax.sgstPaise,
+      igstPaise: tax.igstPaise,
+      totalPaise: tax.totalPaise,
+      buyerType: "manual",
+      narration: valid.narration ?? null,
+      razorpayOrderId: null,
+      razorpayPaymentId: null,
+    });
+    const pdfBuf = await htmlToPdfBuffer(html);
+    const key    = await uploadInvoicePdf(invoiceId, pdfBuf);
+    await drizzle.update(invoices).set({ pdfObjectKey: key }).where(eq(invoices.id, invoiceId));
+    pdfObjectKey = key;
+  } catch (err) {
+    console.error(`[issueManualInvoice] PDF gen/upload failed for ${invoiceId}:`, err);
+  }
+
+  return { invoiceId, invoiceNumber, totalPaise: tax.totalPaise, pdfObjectKey };
 }

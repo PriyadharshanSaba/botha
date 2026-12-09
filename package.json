@@ -7,12 +7,14 @@
     "build": "next build --webpack",
     "start": "next start",
     "lint": "eslint",
-    "test": "tsx --test app/lib/*.test.ts app/lib/tools/*.test.ts app/components/home/*.test.ts app/lib/blogs/*.test.ts app/lib/meetings/*.test.ts",
+    "test": "tsx --test app/lib/*.test.ts app/lib/tools/*.test.ts app/components/home/*.test.ts app/lib/blogs/*.test.ts app/lib/meetings/*.test.ts app/lib/billing/*.test.ts app/lib/admin/*.test.ts",
     "migrate": "tsx scripts/run-migration.ts",
     "enable-referrer": "tsx scripts/enable-referrer.ts",
     "heal-payment": "tsx scripts/heal-payment.ts",
     "grant-subscription": "tsx scripts/grant-subscription.ts",
-    "block-meet-hours": "tsx scripts/block-meet-hours.ts"
+    "block-meet-hours": "tsx scripts/block-meet-hours.ts",
+    "issue-manual-invoice": "tsx scripts/issue-manual-invoice.ts",
+    "regenerate-invoice-pdf": "tsx scripts/regenerate-invoice-pdf.ts"
   },
   "dependencies": {
     "@aws-sdk/client-s3": "^3.1054.0",

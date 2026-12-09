@@ -770,3 +770,40 @@
   .admin-editor-body-grid { grid-template-columns: 1fr; }
   .admin-blogs-header { flex-direction: column; align-items: stretch; }
 }
+
+/* ── Manual invoice form ─────────────────────────────────────── */
+.admin-invoice-fieldset {
+  border: 0;
+  padding: 0;
+  margin: 0;
+  min-width: 0;
+}
+.admin-invoice-fieldset:disabled { opacity: 0.7; }
+.admin-invoice-line {
+  display: grid;
+  grid-template-columns: minmax(180px, 3fr) 1.2fr 0.8fr 0.8fr 1.2fr 1.2fr auto;
+  gap: 10px;
+  align-items: end;
+  padding: 12px 0;
+  border-bottom: 1px solid #f0ede6;
+}
+.admin-invoice-line-amount {
+  height: 42px;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  font-family: ui-monospace, "SF Mono", Menlo, monospace;
+  font-size: 13px;
+  color: var(--ink);
+}
+.admin-invoice-line .admin-btn-danger { height: 42px; }
+.admin-invoice-subtotal {
+  font-size: 14px;
+  color: var(--ink);
+  margin: 0;
+}
+.admin-invoice-subtotal .admin-field-hint { margin: 4px 0 0; }
+@media (max-width: 880px) {
+  .admin-invoice-line { grid-template-columns: 1fr 1fr; }
+  .admin-invoice-line-desc { grid-column: 1 / -1; }
+}

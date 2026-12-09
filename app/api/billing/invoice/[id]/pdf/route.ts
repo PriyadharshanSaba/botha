@@ -1,7 +1,8 @@
 /**
  * GET /api/billing/invoice/:id/pdf
  *
- * Auth-gated by uid cookie. Verifies the invoice belongs to the caller, then
+ * Auth-gated by uid cookie. Verifies the invoice belongs to the caller (or the
+ * caller is an admin — the only way to fetch a manual invoice), then
  * 302-redirects to a signed R2 URL (1h TTL).
  *
  * Returns 404 if pdf_object_key is NULL (PDF gen failed at issuance).
@@ -30,8 +31,10 @@ export async function GET(
   const rows = await drizzle.select().from(invoices).where(eq(invoices.id, id)).limit(1);
   const invoice = rows[0];
 
+  // Manual invoices (buyerType='manual') have no userId → admin-only.
   const isAdmin = isAdminEmail(user.email);
-  if (!invoice || (invoice.userId !== user.id && !isAdmin)) {
+  const isOwner = invoice?.userId != null && invoice.userId === user.id;
+  if (!invoice || (!isOwner && !isAdmin)) {
     return NextResponse.json({ error: "Not found" }, { status: 404 });
   }
 

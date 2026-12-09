@@ -118,6 +118,8 @@ export async function POST(req: NextRequest) {
         sgstPaise: inv.sgstPaise,
         igstPaise: inv.igstPaise,
         totalPaise: inv.totalPaise,
+        buyerType: inv.buyerType,
+        narration: inv.notes?.narration ?? null,
         razorpayOrderId: inv.razorpayOrderId,
         razorpayPaymentId: inv.razorpayPaymentId,
       });

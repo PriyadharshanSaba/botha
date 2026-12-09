@@ -1,6 +1,6 @@
 import { pgTable, text, timestamp, integer, primaryKey, serial, bigserial, boolean, unique, jsonb, index, uniqueIndex } from "drizzle-orm/pg-core";
 import { sql } from "drizzle-orm";
-import type { BillingInfo, BuyerSnapshot, SupplierSnapshot, InvoiceLineItem, InvoiceNotes, BlogStatRowCell, WeeklyHours } from "./types";
+import type { BillingInfo, BuyerSnapshot, SupplierSnapshot, InvoiceLineItem, InvoiceNotes, InvoiceBuyerType, BlogStatRowCell, WeeklyHours } from "./types";
 import type { NwtEntry } from "@/app/lib/networth/types";
 
 export const users = pgTable("users", {
@@ -52,7 +52,8 @@ export const invoices = pgTable(
   {
     id: text("id").primaryKey(),
     invoiceNumber: text("invoice_number"),                                                     // NULL while draft; assigned at issue
-    userId: text("user_id").notNull().references(() => users.id, { onDelete: "restrict" }),
+    userId: text("user_id").references(() => users.id, { onDelete: "restrict" }),               // NULL only for buyerType='manual'
+    buyerType: text("buyer_type").$type<InvoiceBuyerType>().notNull().default("subscriber"),   // 'subscriber' | 'manual'
     subscriptionId: text("subscription_id"),                                                   // FK declared at DB level (avoids TS circular)
 
     invoiceDate: timestamp("invoice_date").notNull(),

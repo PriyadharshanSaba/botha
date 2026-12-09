@@ -12,7 +12,7 @@
  * Intra-state buyers see CGST + SGST rows. Inter-state buyers see IGST row.
  */
 
-import type { Invoice, BuyerSnapshot, SupplierSnapshot, InvoiceLineItem } from "@/app/lib/db/types";
+import type { Invoice, BuyerSnapshot, SupplierSnapshot, InvoiceLineItem, InvoiceBuyerType } from "@/app/lib/db/types";
 import { paiseToWords } from "../words";
 import { GST_STATE_CODES } from "../state-codes";
 
@@ -84,13 +84,20 @@ export type RenderableInvoice = Pick<
   | "totalPaise"
   | "razorpayOrderId"
   | "razorpayPaymentId"
->;
+> & {
+  /** Defaults to 'subscriber' (course purchase via Razorpay). */
+  buyerType?: InvoiceBuyerType;
+  /** Free-text note (invoices.notes.narration) — rendered when present. */
+  narration?: string | null;
+};
 
 export function renderInvoiceHtml(inv: RenderableInvoice): string {
   const buyer    = inv.buyerSnapshot;
   const supplier = inv.supplierSnapshot;
   const intraState = inv.cgstPaise > 0 || inv.sgstPaise > 0;
   const invoiceNum = inv.invoiceNumber ?? "—";
+  const isManual   = inv.buyerType === "manual";
+  const narration  = inv.narration?.trim() || null;
 
   const lineRows = inv.lineItems
     .map(
@@ -98,7 +105,7 @@ export function renderInvoiceHtml(inv: RenderableInvoice): string {
       <tr>
         <td style="padding:14px 8px 14px 0;font-size:12px;color:${SLATE};vertical-align:top;border-bottom:1px solid ${MIST};">
           <div style="font-weight:500;color:${INK};margin-bottom:3px;">${escapeHtml(li.description)}</div>
-          <div style="font-size:11px;color:${MUTED};line-height:1.5;">Written course — English + Kannada. Lifetime access.<br/></div>
+          ${isManual ? "" : `<div style="font-size:11px;color:${MUTED};line-height:1.5;">Written course — English + Kannada. Lifetime access.<br/></div>`}
           ${i === 0 ? "" : ""}
         </td>
         <td style="padding:14px 8px;text-align:center;font-size:12px;color:${SLATE};vertical-align:top;border-bottom:1px solid ${MIST};">${escapeHtml(li.hsnSac)}</td>
@@ -226,7 +233,13 @@ export function renderInvoiceHtml(inv: RenderableInvoice): string {
     </div>
   </td></tr>
 
-  <!-- ── PAYMENT DETAILS ── -->
+  ${narration ? `<!-- ── NOTES ── -->
+  <tr><td style="padding:18px 36px;border-top:1px solid ${MIST};">
+    <div style="font-size:9px;font-weight:500;text-transform:uppercase;letter-spacing:0.1em;color:${GOLD};margin-bottom:10px;">Notes</div>
+    <div style="font-size:12px;color:${SLATE};line-height:1.7;white-space:pre-line;">${escapeHtml(narration)}</div>
+  </td></tr>` : ""}
+
+  ${isManual ? "" : `<!-- ── PAYMENT DETAILS ── -->
   <tr><td style="padding:18px 36px;border-top:1px solid ${MIST};">
     <div style="font-size:9px;font-weight:500;text-transform:uppercase;letter-spacing:0.1em;color:${GOLD};margin-bottom:10px;">Payment Details</div>
     <table width="100%" cellpadding="0" cellspacing="0" border="0">
@@ -235,12 +248,12 @@ export function renderInvoiceHtml(inv: RenderableInvoice): string {
       ${shortPaymentId ? `<tr><td style="font-size:12px;color:${MUTED};padding:4px 0;border-bottom:1px solid ${MIST};">Payment ID</td><td align="right" style="font-size:11px;font-weight:500;color:${INK};padding:4px 0;border-bottom:1px solid ${MIST};font-family:monospace,Arial,sans-serif;">#${escapeHtml(shortPaymentId)}</td></tr>` : ""}
       <tr><td style="font-size:12px;color:${MUTED};padding:4px 0;">Payment Status</td><td align="right" style="font-size:12px;font-weight:500;color:${GREEN};padding:4px 0;">Paid</td></tr>
     </table>
-  </td></tr>
+  </td></tr>`}
 
   <!-- ── DECLARATION ── -->
   <tr><td style="padding:16px 36px;border-top:1px solid ${MIST};">
     <div style="font-size:9px;font-weight:500;text-transform:uppercase;letter-spacing:0.1em;color:${MUTED};margin-bottom:8px;">Declaration</div>
-    <div style="font-size:11px;color:${SLATE};line-height:1.7;">We declare that this invoice shows the actual price of the services described and that all particulars are true and correct. This is a computer-generated invoice and does not require a signature. All sales are final &mdash; course purchases are non-refundable.</div>
+    <div style="font-size:11px;color:${SLATE};line-height:1.7;">We declare that this invoice shows the actual price of the services described and that all particulars are true and correct. This is a computer-generated invoice and does not require a signature.${isManual ? "" : " All sales are final &mdash; course purchases are non-refundable."}</div>
   </td></tr>
 
   <!-- ── FOOTER ── -->

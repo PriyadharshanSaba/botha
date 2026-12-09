@@ -87,10 +87,16 @@ export type ReferralStats = {
 
 export type InvoiceStatus = "draft" | "issued" | "paid" | "void";
 
+/**
+ * 'subscriber' — app user paying via Razorpay (userId always set).
+ * 'manual'     — external client billed by admin, no app account (userId NULL).
+ */
+export type InvoiceBuyerType = "subscriber" | "manual";
+
 /** Frozen at issue time. Independent of mutable users.billing_info. */
 export type BuyerSnapshot = {
   name: string;
-  email: string;
+  email?: string;         // always set for subscribers; optional for manual buyers
   phone?: string;
   address?: {
     line1: string;
@@ -134,6 +140,7 @@ export type InvoiceLineItem = {
 /** Freeform bookkeeping notes — narration, reverse-charge flag, etc. */
 export type InvoiceNotes = {
   narration?: string;
+  series?: "bv" | "cfo";
   reverseCharge?: boolean;
   legacyBackfill?: boolean;
   missingBillingInfo?: boolean;
@@ -143,7 +150,8 @@ export type InvoiceNotes = {
 export type Invoice = {
   id: string;
   invoiceNumber: string | null;          // null while status='draft'
-  userId: string;
+  userId: string | null;                 // null only when buyerType='manual'
+  buyerType: InvoiceBuyerType;
   subscriptionId: string | null;
   invoiceDate: Date;
   status: InvoiceStatus;
