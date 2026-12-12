@@ -9,8 +9,8 @@
 import { readZohoConfig, type ZohoConfig } from "@/app/lib/zoho/config";
 import { createZohoBooksClient } from "@/app/lib/zoho/books-client";
 import { totalsByMonth, dateRangeForMonths } from "@/app/lib/zoho/expense-totals";
-import { lastMonthKeys } from "./finance-months";
-import { FINANCE_MONTHS, upsertMonthlyExpense, deleteZohoExpenseMonths } from "./finance";
+import { monthKeysSince } from "./finance-months";
+import { FINANCE_FIRST_MONTH, upsertMonthlyExpense, deleteZohoExpenseMonths } from "./finance";
 
 export type ZohoSyncResult = {
   months: { month: string; amountPaise: number; count: number }[];
@@ -31,7 +31,7 @@ export async function syncZohoExpenses(syncedBy: string, now: Date = new Date())
   const config = readZohoConfig(process.env);
   if (!config) return null;
 
-  const months = lastMonthKeys(now, FINANCE_MONTHS);
+  const months = monthKeysSince(FINANCE_FIRST_MONTH, now);
   const { start, end } = dateRangeForMonths(months);
   const client = createZohoBooksClient(config);
 

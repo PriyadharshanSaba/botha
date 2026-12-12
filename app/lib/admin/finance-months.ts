@@ -19,9 +19,14 @@ export type ExpenseSource = "manual" | "zoho";
 
 export type MonthExpenseRow = { month: string; amountPaise: number; note: string | null; source: ExpenseSource };
 
+/** Income with no invoice, typed in by an admin. */
+export type MonthOtherIncomeRow = { month: string; amountPaise: number; note: string | null };
+
 export type MonthFinance = {
   month: string;
-  incomePaise: number;
+  incomePaise: number;       // invoiced + other income
+  otherIncomePaise: number;
+  otherIncomeNote: string | null;
   unpaidPaise: number;
   expensePaise: number;
   expenseNote: string | null;
@@ -30,7 +35,7 @@ export type MonthFinance = {
   netPaise: number;
 };
 
-export class ExpenseInputError extends Error {}
+export class MonthAmountInputError extends Error {}
 
 /** IST "YYYY-MM" for an instant. */
 export function istMonthKey(now: Date): string {
@@ -44,12 +49,15 @@ export function istMonthKey(now: Date): string {
   return `${y}-${m}`;
 }
 
-/** The `count` IST months ending at (and including) `now`'s month, oldest first. */
-export function lastMonthKeys(now: Date, count: number): string[] {
-  const [y, m] = istMonthKey(now).split("-").map(Number);
+/** Every IST month from `first` ("YYYY-MM") through `now`'s month, oldest first. */
+export function monthKeysSince(first: string, now: Date): string[] {
+  const monthIndex = (key: string) => {
+    const [y, m] = key.split("-").map(Number);
+    return y * 12 + (m - 1);
+  };
+  const last = monthIndex(istMonthKey(now));
   const keys: string[] = [];
-  for (let i = count - 1; i >= 0; i--) {
-    const idx = y * 12 + (m - 1) - i;
+  for (let idx = monthIndex(first); idx <= last; idx++) {
     const yy = Math.floor(idx / 12);
     const mm = (idx % 12) + 1;
     keys.push(`${yy}-${String(mm).padStart(2, "0")}`);
@@ -61,18 +69,24 @@ export function lastMonthKeys(now: Date, count: number): string[] {
 export function buildMonthlyFinance(
   months: string[],
   income: MonthIncomeRow[],
-  expenses: MonthExpenseRow[]
+  expenses: MonthExpenseRow[],
+  otherIncome: MonthOtherIncomeRow[]
 ): MonthFinance[] {
   const incomeBy = new Map(income.map((r) => [r.month, r]));
   const expenseBy = new Map(expenses.map((r) => [r.month, r]));
+  const otherBy = new Map(otherIncome.map((r) => [r.month, r]));
   return months.map((month) => {
     const inc = incomeBy.get(month);
     const exp = expenseBy.get(month);
-    const incomePaise = inc?.invoicedPaise ?? 0;
+    const other = otherBy.get(month);
+    const otherIncomePaise = other?.amountPaise ?? 0;
+    const incomePaise = (inc?.invoicedPaise ?? 0) + otherIncomePaise;
     const expensePaise = exp?.amountPaise ?? 0;
     return {
       month,
       incomePaise,
+      otherIncomePaise,
+      otherIncomeNote: other?.note ?? null,
       unpaidPaise: inc?.unpaidPaise ?? 0,
       expensePaise,
       expenseNote: exp?.note ?? null,
@@ -93,25 +107,25 @@ export function monthLabel(month: string): string {
   });
 }
 
-/** Validate the admin's expense form body: { month, amountRs, note? }. */
-export function parseExpenseInput(body: unknown): { month: string; amountPaise: number; note: string | null } {
-  if (!body || typeof body !== "object") throw new ExpenseInputError("Body must be an object");
+/** Validate the admin's expense / other-income form body: { month, amountRs, note? }. */
+export function parseMonthAmountInput(body: unknown): { month: string; amountPaise: number; note: string | null } {
+  if (!body || typeof body !== "object") throw new MonthAmountInputError("Body must be an object");
   const b = body as Record<string, unknown>;
 
   if (typeof b.month !== "string" || !MONTH_KEY_RE.test(b.month)) {
-    throw new ExpenseInputError("month must be YYYY-MM");
+    throw new MonthAmountInputError("month must be YYYY-MM");
   }
   if (typeof b.amountRs !== "number" || !Number.isFinite(b.amountRs) || b.amountRs < 0) {
-    throw new ExpenseInputError("amountRs must be a number ≥ 0");
+    throw new MonthAmountInputError("amountRs must be a number ≥ 0");
   }
   const amountPaise = Math.round(b.amountRs * 100);
-  if (amountPaise > MAX_EXPENSE_PAISE) throw new ExpenseInputError("amountRs is too large");
+  if (amountPaise > MAX_EXPENSE_PAISE) throw new MonthAmountInputError("amountRs is too large");
 
   let note: string | null = null;
   if (b.note !== undefined && b.note !== null) {
-    if (typeof b.note !== "string") throw new ExpenseInputError("note must be text");
+    if (typeof b.note !== "string") throw new MonthAmountInputError("note must be text");
     const trimmed = b.note.trim();
-    if (trimmed.length > 200) throw new ExpenseInputError("note must be ≤ 200 characters");
+    if (trimmed.length > 200) throw new MonthAmountInputError("note must be ≤ 200 characters");
     note = trimmed === "" ? null : trimmed;
   }
   return { month: b.month, amountPaise, note };

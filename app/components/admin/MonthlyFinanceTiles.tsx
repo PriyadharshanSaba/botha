@@ -9,10 +9,21 @@ function rupees(paise: number) {
   return sign + "₹" + (Math.abs(paise) / 100).toLocaleString("en-IN", { maximumFractionDigits: 0 });
 }
 
-function ExpenseEditor({ m, onDone }: { m: MonthFinance; onDone: () => void }) {
+type EditorKind = "expense" | "otherIncome";
+
+const EDITORS: Record<EditorKind, { endpoint: string; label: string }> = {
+  expense: { endpoint: "/api/admin/expenses", label: "Expenses" },
+  otherIncome: { endpoint: "/api/admin/other-income", label: "Other income" },
+};
+
+function AmountEditor({ m, kind, onDone }: { m: MonthFinance; kind: EditorKind; onDone: () => void }) {
+  const { endpoint, label } = EDITORS[kind];
+  const recorded = kind === "expense" ? m.expenseRecorded : m.otherIncomePaise > 0;
+  const currentPaise = kind === "expense" ? m.expensePaise : m.otherIncomePaise;
+  const currentNote = kind === "expense" ? m.expenseNote : m.otherIncomeNote;
   const router = useRouter();
-  const [amount, setAmount] = useState(m.expenseRecorded ? String(m.expensePaise / 100) : "");
-  const [note, setNote] = useState(m.expenseNote ?? "");
+  const [amount, setAmount] = useState(recorded ? String(currentPaise / 100) : "");
+  const [note, setNote] = useState(currentNote ?? "");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -25,7 +36,7 @@ function ExpenseEditor({ m, onDone }: { m: MonthFinance; onDone: () => void }) {
     }
     setBusy(true);
     setError(null);
-    const r = await fetch("/api/admin/expenses", {
+    const r = await fetch(endpoint, {
       method: "PUT",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ month: m.month, amountRs, note }),
@@ -48,8 +59,8 @@ function ExpenseEditor({ m, onDone }: { m: MonthFinance; onDone: () => void }) {
         min={0}
         step="0.01"
         inputMode="decimal"
-        placeholder="Expenses ₹"
-        aria-label={`Expenses for ${monthLabel(m.month)} in rupees`}
+        placeholder={`${label} ₹`}
+        aria-label={`${label} for ${monthLabel(m.month)} in rupees`}
         value={amount}
         onChange={(e) => setAmount(e.target.value)}
         autoFocus
@@ -59,7 +70,7 @@ function ExpenseEditor({ m, onDone }: { m: MonthFinance; onDone: () => void }) {
         type="text"
         maxLength={200}
         placeholder="Note (optional)"
-        aria-label={`Expense note for ${monthLabel(m.month)}`}
+        aria-label={`${label} note for ${monthLabel(m.month)}`}
         value={note}
         onChange={(e) => setNote(e.target.value)}
       />
@@ -83,7 +94,7 @@ export default function MonthlyFinanceTiles({
   months: MonthFinance[];
   zohoConnected: boolean;
 }) {
-  const [editing, setEditing] = useState<string | null>(null);
+  const [editing, setEditing] = useState<{ month: string; kind: EditorKind } | null>(null);
 
   // Net is only meaningful for months whose expenses are known — a month
   // without expenses must not count as pure profit.
@@ -99,7 +110,7 @@ export default function MonthlyFinanceTiles({
         <div>
           <h2 id="admin-fin-title" className="admin-h2">Income vs expenses</h2>
           <p className="admin-fin-sub">
-            Last {months.length} months · income excludes GST · expenses from Zoho Books or entered manually
+            Since {monthLabel(months[0].month)} · income excludes GST · expenses from Zoho Books or entered manually
           </p>
         </div>
         <ZohoSyncButton connected={zohoConnected} />
@@ -142,15 +153,31 @@ export default function MonthlyFinanceTiles({
                 )}
               </header>
 
-              {editing === m.month ? (
-                <ExpenseEditor m={m} onDone={() => setEditing(null)} />
+              {editing?.month === m.month ? (
+                <AmountEditor m={m} kind={editing.kind} onDone={() => setEditing(null)} />
               ) : (
                 <>
                   <dl className="admin-fin-rows">
                     <div>
                       <dt>Income</dt>
-                      <dd>{rupees(m.incomePaise)}</dd>
+                      <dd>
+                        <button
+                          type="button"
+                          className="admin-fin-value-btn"
+                          onClick={() => setEditing({ month: m.month, kind: "otherIncome" })}
+                          title="Click to add or edit income without an invoice"
+                          aria-label={`Edit other income for ${label}`}
+                        >
+                          {rupees(m.incomePaise)}
+                        </button>
+                      </dd>
                     </div>
+                    {m.otherIncomePaise > 0 && (
+                      <div title={m.otherIncomeNote ?? undefined}>
+                        <dt>incl. other income</dt>
+                        <dd>{rupees(m.otherIncomePaise)}</dd>
+                      </div>
+                    )}
                     {m.unpaidPaise > 0 && (
                       <div className="admin-fin-unpaid">
                         <dt>Unpaid</dt>
@@ -164,7 +191,7 @@ export default function MonthlyFinanceTiles({
                           <button
                             type="button"
                             className="admin-fin-value-btn"
-                            onClick={() => setEditing(m.month)}
+                            onClick={() => setEditing({ month: m.month, kind: "expense" })}
                             title={m.expenseNote ? `${m.expenseNote} · click to edit` : "Click to edit"}
                             aria-label={`Edit expenses for ${label}`}
                           >
@@ -174,7 +201,7 @@ export default function MonthlyFinanceTiles({
                           <button
                             type="button"
                             className="admin-btn admin-btn-outline admin-btn-sm"
-                            onClick={() => setEditing(m.month)}
+                            onClick={() => setEditing({ month: m.month, kind: "expense" })}
                             aria-label={`Add expenses for ${label}`}
                           >
                             + Add

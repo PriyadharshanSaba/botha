@@ -100,6 +100,15 @@ export const invoiceCounters = pgTable("invoice_counters", {
   lastSeq: integer("last_seq").notNull(),
 });
 
+// Income with no invoice, entered by an admin: one figure per IST month ("YYYY-MM").
+export const monthlyOtherIncome = pgTable("monthly_other_income", {
+  month:       text("month").primaryKey(),
+  amountPaise: bigint("amount_paise", { mode: "number" }).notNull(),
+  note:        text("note"),
+  updatedAt:   timestamp("updated_at").defaultNow().notNull(),
+  updatedBy:   text("updated_by"),
+});
+
 /**
  * monthly_expenses — one admin-entered expense total per IST month ("YYYY-MM").
  * Feeds the dashboard's income vs expense tiles until Zoho Books is wired in.

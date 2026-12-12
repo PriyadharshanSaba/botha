@@ -11,7 +11,7 @@ import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
 import { getAuthenticatedAdmin } from "@/app/lib/admin";
 import { upsertMonthlyExpense } from "@/app/lib/admin/finance";
-import { parseExpenseInput, ExpenseInputError } from "@/app/lib/admin/finance-months";
+import { parseMonthAmountInput, MonthAmountInputError } from "@/app/lib/admin/finance-months";
 
 export const dynamic = "force-dynamic";
 
@@ -24,9 +24,9 @@ export async function PUT(req: NextRequest) {
   const body: unknown = await req.json().catch(() => null);
   let input;
   try {
-    input = parseExpenseInput(body);
+    input = parseMonthAmountInput(body);
   } catch (err) {
-    if (err instanceof ExpenseInputError) {
+    if (err instanceof MonthAmountInputError) {
       return NextResponse.json({ error: err.message }, { status: 400 });
     }
     throw err;

@@ -16,7 +16,7 @@ export class ZohoApiError extends Error {
 }
 
 const PER_PAGE = 200;
-const MAX_PAGES = 50; // 10k records per sync: far beyond a 6-month window
+const MAX_PAGES = 50; // 10k records per sync: far beyond what this business books
 const TOKEN_SKEW_MS = 60_000;
 
 export type ZohoBooksClient = {

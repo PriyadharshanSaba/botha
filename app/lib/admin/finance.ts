@@ -1,26 +1,28 @@
 import { and, eq, inArray, sql } from "drizzle-orm";
 import { db as drizzle } from "@/app/lib/db/connection";
-import { monthlyExpenses } from "@/app/lib/db/schema";
+import { monthlyExpenses, monthlyOtherIncome } from "@/app/lib/db/schema";
 import {
   buildMonthlyFinance,
-  lastMonthKeys,
+  monthKeysSince,
   type MonthFinance,
   type MonthIncomeRow,
   type MonthExpenseRow,
   type ExpenseSource,
 } from "./finance-months";
 
-export const FINANCE_MONTHS = 6;
+/** First month on the dashboard: May 2026, when the first invoices went out. */
+export const FINANCE_FIRST_MONTH = "2026-05";
 
 /**
- * Income vs expense for the last FINANCE_MONTHS IST months (oldest first).
+ * Income vs expense for every IST month since FINANCE_FIRST_MONTH (oldest first).
  *
  * Income = taxable value (ex-GST — GST collected is owed to the government,
- * not revenue) of issued + paid invoices, both tracks, dated in that month.
+ * not revenue) of issued + paid invoices, both tracks, dated in that month,
+ * plus any admin-entered figure in monthly_other_income.
  * Expenses = the admin-entered figure in monthly_expenses.
  */
 export async function getMonthlyFinance(now: Date = new Date()): Promise<MonthFinance[]> {
-  const months = lastMonthKeys(now, FINANCE_MONTHS);
+  const months = monthKeysSince(FINANCE_FIRST_MONTH, now);
   const first = months[0];
   const last = months[months.length - 1];
 
@@ -54,7 +56,33 @@ export async function getMonthlyFinance(now: Date = new Date()): Promise<MonthFi
     source: r.source,
   }));
 
-  return buildMonthlyFinance(months, income, expenses);
+  const otherIncome = await drizzle
+    .select({
+      month: monthlyOtherIncome.month,
+      amountPaise: monthlyOtherIncome.amountPaise,
+      note: monthlyOtherIncome.note,
+    })
+    .from(monthlyOtherIncome)
+    .where(sql`${monthlyOtherIncome.month} BETWEEN ${first} AND ${last}`);
+
+  return buildMonthlyFinance(months, income, expenses, otherIncome);
+}
+
+/** Insert or replace one month's income that has no invoice. */
+export async function upsertMonthlyOtherIncome(input: {
+  month: string;
+  amountPaise: number;
+  note: string | null;
+  updatedBy: string;
+}): Promise<void> {
+  const updatedAt = new Date();
+  await drizzle
+    .insert(monthlyOtherIncome)
+    .values({ ...input, updatedAt })
+    .onConflictDoUpdate({
+      target: monthlyOtherIncome.month,
+      set: { amountPaise: input.amountPaise, note: input.note, updatedBy: input.updatedBy, updatedAt },
+    });
 }
 
 /** Insert or replace one month's expense total. */
