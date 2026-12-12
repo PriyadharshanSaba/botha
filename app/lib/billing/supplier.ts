@@ -10,9 +10,17 @@
  * presence.
  */
 
-import type { SupplierSnapshot } from "@/app/lib/db/types";
+import type { SupplierBankAccount, SupplierSnapshot } from "@/app/lib/db/types";
 
 export type Supplier = SupplierSnapshot;
+
+/** Account clients pay CFO & services invoices into (bank transfer). */
+export const SUPPLIER_BANK: SupplierBankAccount = {
+  accountName: "Bodha Ventures LLP",
+  accountNumber: "926020016694663",
+  bankAndBranch: "Axis Bank, Vidyaranyapura, Bangalore",
+  ifsc: "UTIB0001097",
+};
 
 export const CURRENT_SUPPLIER: Supplier = {
   legalName: "Bodha Ventures LLP",
@@ -28,6 +36,7 @@ export const CURRENT_SUPPLIER: Supplier = {
   pan: "ABGFB6431R",
   gstin: "29ABGFB6431R1ZT",       // GST registration effective 2026-05-27
   stateCode: "29",                // Karnataka
+  bank: SUPPLIER_BANK,
 };
 
 /** Deep-clone helper. Use when writing to invoices.supplierSnapshot. */

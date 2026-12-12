@@ -39,6 +39,7 @@ test("valid input is normalised with defaults", () => {
   assert.equal(v.buyer.address?.country, "India");
   assert.equal(v.invoiceDate, NOW);
   assert.equal(v.narration, undefined);
+  assert.equal(v.paymentSchedule, undefined);
 });
 
 test("rejects empty buyer name", () => {
@@ -192,4 +193,11 @@ test("inter-state manual invoice charges IGST with buyer place of supply", () =>
   assert.equal(tax.cgstPaise, 0);
   assert.equal(tax.placeOfSupply, "27");
   assert.equal(tax.totalPaise, 5_900_000);
+});
+
+test("payment schedule is trimmed, optional and capped at 500 chars", () => {
+  const ok = validateManualInvoiceInput({ ...baseInput(), paymentSchedule: "  Rs. 7,000 due 15 Nov 2026 " }, NOW);
+  assert.equal(ok.paymentSchedule, "Rs. 7,000 due 15 Nov 2026");
+  assert.equal(validateManualInvoiceInput({ ...baseInput(), paymentSchedule: "   " }, NOW).paymentSchedule, undefined);
+  assertInvalid({ ...baseInput(), paymentSchedule: "x".repeat(501) }, /paymentSchedule must be at most 500/);
 });

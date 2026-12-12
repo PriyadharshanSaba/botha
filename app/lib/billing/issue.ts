@@ -302,6 +302,7 @@ export async function issueManualInvoice(
   const notes: InvoiceNotes = {
     series,
     ...(valid.narration ? { narration: valid.narration } : {}),
+    ...(valid.paymentSchedule ? { paymentSchedule: valid.paymentSchedule } : {}),
   };
 
   // Counter bump + insert in one transaction → a failed insert rolls the
@@ -360,6 +361,7 @@ export async function issueManualInvoice(
       totalPaise: tax.totalPaise,
       buyerType: "manual",
       narration: valid.narration ?? null,
+      paymentSchedule: valid.paymentSchedule ?? null,
       razorpayOrderId: null,
       razorpayPaymentId: null,
     });

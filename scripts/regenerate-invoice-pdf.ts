@@ -60,6 +60,7 @@ async function main() {
     totalPaise: inv.totalPaise,
     buyerType: inv.buyerType,
     narration: inv.notes?.narration ?? null,
+    paymentSchedule: inv.notes?.paymentSchedule ?? null,
     razorpayOrderId: inv.razorpayOrderId,
     razorpayPaymentId: inv.razorpayPaymentId,
   });

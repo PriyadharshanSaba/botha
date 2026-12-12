@@ -15,7 +15,8 @@
  *     --description="Service description" \
  *     --sac=<HSN/SAC code> \
  *     --rate=<amount before GST, in rupees> \
- *     --narration="Free-text note stored on the invoice, e.g. due date" \
+ *     --narration="Free-text note printed under Notes" \
+ *     --payment-schedule="Rs. 7,000 due 15 Nov 2026" \
  *
  * Usage (multi-line via JSON file matching IssueManualInvoiceInput):
  *   npm run issue-manual-invoice -- --file=scripts/data/some-invoice.json
@@ -87,6 +88,7 @@ async function main() {
         },
       ],
       narration: args["narration"],
+      paymentSchedule: args["payment-schedule"],
     };
   }
 

@@ -32,6 +32,7 @@ export type IssueManualInvoiceInput = {
   buyer: ManualInvoiceBuyer;
   lineItems: ManualInvoiceLineItemInput[];
   narration?: string;
+  paymentSchedule?: string;        // printed in Payment Details
   invoiceDate?: Date;               // default now
 };
 
@@ -59,6 +60,7 @@ const INDIAN_PINCODE_PATTERN = /^[1-9][0-9]{5}$/;
 const EMAIL_PATTERN          = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 const MAX_NARRATION_CHARS = 2000;
+const MAX_PAYMENT_SCHEDULE_CHARS = 500;
 const MAX_LINE_ITEMS      = 50;
 /** invoices.*_paise columns are Postgres INTEGER (int32). */
 const MAX_INT_PAISE       = 2_147_483_647;
@@ -77,6 +79,7 @@ export type NormalisedManualInvoiceInput = {
   buyer: NormalisedManualBuyer;
   lineItems: ManualInvoiceLineItemInput[];
   narration?: string;
+  paymentSchedule?: string;        // printed in Payment Details
   invoiceDate: Date;
 };
 
@@ -209,7 +212,12 @@ export function validateManualInvoiceInput(
   const invoiceDate = raw.invoiceDate ?? now;
   if (!(invoiceDate instanceof Date) || Number.isNaN(invoiceDate.getTime())) fail("invoiceDate must be a valid Date");
 
-  return { buyer, lineItems, narration, invoiceDate };
+  const paymentSchedule = optionalTrimmed(raw.paymentSchedule, "paymentSchedule");
+  if (paymentSchedule && paymentSchedule.length > MAX_PAYMENT_SCHEDULE_CHARS) {
+    fail(`paymentSchedule must be at most ${MAX_PAYMENT_SCHEDULE_CHARS} characters`);
+  }
+
+  return { buyer, lineItems, narration, paymentSchedule, invoiceDate };
 }
 
 /* ─── line-item math ──────────────────────────────────────────────────── */

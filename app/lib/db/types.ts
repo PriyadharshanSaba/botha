@@ -126,6 +126,15 @@ export type SupplierSnapshot = {
   pan: string;
   gstin?: string;          // undefined in pre-GST regime
   stateCode: string;
+  /** Bank account printed in Payment Details on manual (CFO & services) invoices. */
+  bank?: SupplierBankAccount;
+};
+
+export type SupplierBankAccount = {
+  accountName: string;
+  accountNumber: string;
+  bankAndBranch: string;
+  ifsc: string;
 };
 
 export type InvoiceLineItem = {
@@ -140,6 +149,8 @@ export type InvoiceLineItem = {
 /** Freeform bookkeeping notes — narration, reverse-charge flag, etc. */
 export type InvoiceNotes = {
   narration?: string;
+  /** Manual invoices: free-text payment schedule, e.g. "Rs. 7,000 due 15 Nov 2026". */
+  paymentSchedule?: string;
   series?: "bv" | "cfo";
   reverseCharge?: boolean;
   legacyBackfill?: boolean;

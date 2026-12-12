@@ -120,6 +120,7 @@ export async function POST(req: NextRequest) {
         totalPaise: inv.totalPaise,
         buyerType: inv.buyerType,
         narration: inv.notes?.narration ?? null,
+        paymentSchedule: inv.notes?.paymentSchedule ?? null,
         razorpayOrderId: inv.razorpayOrderId,
         razorpayPaymentId: inv.razorpayPaymentId,
       });

@@ -15,6 +15,7 @@ import {
 
 export const MAX_LINE_ITEMS = 50;
 export const MAX_NARRATION_LENGTH = 2000;
+export const MAX_PAYMENT_SCHEDULE_LENGTH = 500;
 const MAX_TEXT_LENGTH = 200;
 
 const EMAIL_RE = /^[^@\s]+@[^@\s]+\.[^@\s]+$/;
@@ -158,10 +159,12 @@ export function parseManualInvoiceForm(body: unknown): IssueManualInvoiceInput {
   const lineItems = body.lineItems.map(parseLineItem);
 
   const narration = optionalText(body.narration, "narration", MAX_NARRATION_LENGTH);
+  const paymentSchedule = optionalText(body.paymentSchedule, "paymentSchedule", MAX_PAYMENT_SCHEDULE_LENGTH);
 
   return {
     buyer,
     lineItems,
     ...(narration ? { narration } : {}),
+    ...(paymentSchedule ? { paymentSchedule } : {}),
   };
 }

@@ -15,6 +15,7 @@
 import type { Invoice, BuyerSnapshot, SupplierSnapshot, InvoiceLineItem, InvoiceBuyerType } from "@/app/lib/db/types";
 import { paiseToWords } from "../words";
 import { GST_STATE_CODES } from "../state-codes";
+import { SUPPLIER_BANK } from "../supplier";
 
 /* ─── palette ─────────────────────────────────────────────────────────── */
 
@@ -67,6 +68,12 @@ function renderAddressLines(b: BuyerSnapshot | SupplierSnapshot): string {
   return lines.join("<br/>");
 }
 
+/** One label/value row of the Payment Details table. `label` is trusted HTML; `value` is escaped. */
+function paymentDetailRow(label: string, value: string, last = false): string {
+  const border = last ? "" : `border-bottom:1px solid ${MIST};`;
+  return `<tr><td style="font-size:12px;color:${MUTED};padding:4px 0;${border}">${label}</td><td align="right" style="font-size:12px;font-weight:500;color:${INK};padding:4px 0;${border}white-space:pre-line;">${escapeHtml(value)}</td></tr>`;
+}
+
 /* ─── main render ─────────────────────────────────────────────────────── */
 
 export type RenderableInvoice = Pick<
@@ -89,6 +96,8 @@ export type RenderableInvoice = Pick<
   buyerType?: InvoiceBuyerType;
   /** Free-text note (invoices.notes.narration) — rendered when present. */
   narration?: string | null;
+  /** Manual invoices: invoices.notes.paymentSchedule — shown in Payment Details. */
+  paymentSchedule?: string | null;
 };
 
 export function renderInvoiceHtml(inv: RenderableInvoice): string {
@@ -98,6 +107,10 @@ export function renderInvoiceHtml(inv: RenderableInvoice): string {
   const invoiceNum = inv.invoiceNumber ?? "—";
   const isManual   = inv.buyerType === "manual";
   const narration  = inv.narration?.trim() || null;
+  const paymentSchedule = inv.paymentSchedule?.trim() || null;
+  // Invoices issued before bank details were snapshotted fall back to the
+  // current account so Payment Details is never missing.
+  const bank = supplier.bank ?? SUPPLIER_BANK;
 
   const lineRows = inv.lineItems
     .map(
@@ -239,7 +252,19 @@ export function renderInvoiceHtml(inv: RenderableInvoice): string {
     <div style="font-size:12px;color:${SLATE};line-height:1.7;white-space:pre-line;">${escapeHtml(narration)}</div>
   </td></tr>` : ""}
 
-  ${isManual ? "" : `<!-- ── PAYMENT DETAILS ── -->
+  ${isManual ? `<!-- ── PAYMENT DETAILS (bank transfer) ── -->
+  <tr><td style="padding:18px 36px;border-top:1px solid ${MIST};">
+    <div style="font-size:9px;font-weight:500;text-transform:uppercase;letter-spacing:0.1em;color:${GOLD};margin-bottom:10px;">Payment Details</div>
+    <table width="100%" cellpadding="0" cellspacing="0" border="0">
+      ${paymentDetailRow("Payment Mode", "Bank Transfer (NEFT/RTGS/IMPS)")}
+      ${paymentDetailRow("Account Name", bank.accountName)}
+      ${paymentDetailRow("Account Number", bank.accountNumber)}
+      ${paymentDetailRow("Bank &amp; Branch", bank.bankAndBranch)}
+      ${paymentDetailRow("IFSC Code", bank.ifsc)}
+      ${paymentSchedule ? paymentDetailRow("Payment Schedule", paymentSchedule) : ""}
+      ${paymentDetailRow("Reverse Charge", "Not applicable — GST payable by supplier", true)}
+    </table>
+  </td></tr>` : `<!-- ── PAYMENT DETAILS ── -->
   <tr><td style="padding:18px 36px;border-top:1px solid ${MIST};">
     <div style="font-size:9px;font-weight:500;text-transform:uppercase;letter-spacing:0.1em;color:${GOLD};margin-bottom:10px;">Payment Details</div>
     <table width="100%" cellpadding="0" cellspacing="0" border="0">

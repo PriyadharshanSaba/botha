@@ -57,6 +57,7 @@ export default function ManualInvoiceForm() {
   const nextKey = useRef(1);
   const [buyer, setBuyer] = useState<BuyerDraft>(EMPTY_BUYER);
   const [narration, setNarration] = useState("");
+  const [paymentSchedule, setPaymentSchedule] = useState("");
   const [items, setItems] = useState<LineItemDraft[]>(() => [emptyLineItem(0)]);
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState<string | null>(null);
@@ -114,6 +115,7 @@ export default function ManualInvoiceForm() {
             unitPriceRs,
           })),
           narration,
+          paymentSchedule,
         }),
       });
       const j = await r.json().catch(() => ({}));
@@ -124,6 +126,7 @@ export default function ManualInvoiceForm() {
       setIssued(j as IssuedInvoice);
       setBuyer(EMPTY_BUYER);
       setNarration("");
+      setPaymentSchedule("");
       setItems([emptyLineItem(nextKey.current++)]);
       router.refresh();
     } catch {
@@ -167,6 +170,22 @@ export default function ManualInvoiceForm() {
           <fieldset className="admin-invoice-fieldset" disabled={busy}>
             <legend className="admin-field-label">Invoice</legend>
             <div className="admin-editor-grid">
+              <div className="admin-field">
+                <label htmlFor="inv-payment-schedule">Payment schedule</label>
+                <textarea
+                  id="inv-payment-schedule"
+                  className="admin-textarea"
+                  rows={2}
+                  maxLength={500}
+                  placeholder="e.g. Rs. 7,000 due 15 Nov 2026"
+                  aria-describedby="inv-payment-schedule-hint"
+                  value={paymentSchedule}
+                  onChange={(e) => setPaymentSchedule(e.target.value)}
+                />
+                <p id="inv-payment-schedule-hint" className="admin-field-hint">
+                  Printed under Payment Details, below the bank account.
+                </p>
+              </div>
               <div className="admin-field">
                 <label htmlFor="inv-narration">Narration</label>
                 <textarea

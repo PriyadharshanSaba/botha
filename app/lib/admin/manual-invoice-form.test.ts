@@ -49,6 +49,7 @@ test("trims strings, normalises case and coerces numeric strings", () => {
       { description: " Workshop ", hsnSac: " 999293 ", qty: "2", unit: " Days ", unitPriceRs: "15000.50" },
     ],
     narration: "  Q1 engagement  ",
+    paymentSchedule: "  Rs. 7,000 due 15 Nov 2026 ",
   });
 
   assert.deepEqual(parsed, {
@@ -61,10 +62,11 @@ test("trims strings, normalises case and coerces numeric strings", () => {
     },
     lineItems: [{ description: "Workshop", hsnSac: "999293", qty: 2, unit: "Days", unitPriceRs: 15000.5 }],
     narration: "Q1 engagement",
+    paymentSchedule: "Rs. 7,000 due 15 Nov 2026",
   });
 });
 
-test("drops blank optional buyer fields, narration and an all-blank address", () => {
+test("drops blank optional buyer fields, narration, payment schedule and an all-blank address", () => {
   const parsed = parseManualInvoiceForm(
     body({
       buyer: {
@@ -75,6 +77,7 @@ test("drops blank optional buyer fields, narration and an all-blank address", ()
         address: { line1: "", line2: "", city: "", state: "", pincode: "" },
       },
       narration: "   ",
+      paymentSchedule: "  ",
     })
   );
   assert.deepEqual(parsed, { buyer: { name: "Acme" }, lineItems: [item] });
@@ -128,6 +131,11 @@ test("validates each line item field", () => {
 test("ignores a client-sent series — manual invoices are always the CFO & services track", () => {
   const parsed = parseManualInvoiceForm(body({ series: "bv" }));
   assert.equal("series" in parsed, false);
+});
+
+test("caps payment schedule length and requires a string", () => {
+  assertInvalid(body({ paymentSchedule: "x".repeat(501) }), /paymentSchedule must be at most 500/);
+  assertInvalid(body({ paymentSchedule: 7000 }), /paymentSchedule must be a string/);
 });
 
 test("caps narration length", () => {
