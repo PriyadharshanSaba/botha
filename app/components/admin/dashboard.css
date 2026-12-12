@@ -23,6 +23,14 @@
   color: var(--text-muted);
 }
 
+.admin-fin-tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+.admin-fin-page-title { margin: 14px 0 28px; }
+
 /* Zoho sync */
 .admin-zoho {
   display: flex;
@@ -175,7 +183,7 @@
 }
 .admin-fin-bar-fill.is-over { background: var(--admin-err); }
 
-/* Inline expense editor */
+/* Inline other-income editor */
 .admin-fin-editor {
   display: flex;
   flex-direction: column;
@@ -187,6 +195,111 @@
   gap: 10px;
 }
 .admin-fin-editor-actions .admin-btn { flex: 1; }
+
+/* Expenses popup */
+.admin-exp {
+  width: min(480px, calc(100vw - 32px));
+  max-height: min(680px, calc(100dvh - 32px));
+  margin: auto;
+  padding: 0;
+  overflow: hidden;
+  border: none;
+  border-radius: 24px;
+  background: var(--white);
+  color: var(--ink);
+  box-shadow: 0 24px 64px rgba(13, 13, 13, 0.24);
+}
+.admin-exp[open] { display: flex; }
+.admin-exp,
+.admin-exp-body { outline: none; }
+.admin-exp::backdrop { background: rgba(13, 13, 13, 0.45); }
+.admin-exp-body {
+  flex: 1;
+  min-width: 0;
+  padding: 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  overflow-y: auto;
+  font-variant-numeric: tabular-nums;
+}
+.admin-exp-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.admin-exp-head h3 {
+  font-size: 20px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+.admin-exp-icon {
+  width: 36px;
+  height: 36px;
+  flex: none;
+  display: grid;
+  place-items: center;
+  border: none;
+  border-radius: 50%;
+  background: none;
+  color: var(--text-muted);
+}
+.admin-exp-icon svg { width: 16px; height: 16px; }
+.admin-exp-icon:hover { background: var(--cream); color: var(--ink); }
+.admin-exp-icon:disabled { opacity: 0.4; }
+.admin-exp-icon:focus-visible {
+  outline: 2px solid var(--gold-text);
+  outline-offset: 2px;
+}
+.admin-exp-empty {
+  font-size: 15px;
+  color: var(--text-muted);
+}
+.admin-exp-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.admin-exp-list li {
+  padding: 10px 0;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  border-top: 1px solid var(--admin-line);
+  font-size: 15px;
+}
+.admin-exp-what {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  line-height: 1.4;
+}
+.admin-exp-what small {
+  display: block;
+  font-size: 13px;
+  color: var(--text-muted);
+}
+.admin-exp-amount {
+  font-weight: 600;
+  white-space: nowrap;
+}
+.admin-exp-total {
+  padding: 14px 46px 0 0; /* lines up with the amounts, left of the remove buttons */
+  display: flex;
+  justify-content: space-between;
+  border-top: 2px solid var(--ink);
+  font-size: 17px;
+  font-weight: 700;
+}
+.admin-exp-body > .admin-btn { align-self: flex-start; }
+.admin-exp-form {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+.admin-exp-wide { grid-column: 1 / -1; }
+.admin-exp-actions { display: flex; gap: 10px; }
 
 /* ── Active plans ── */
 .admin-plan-list {

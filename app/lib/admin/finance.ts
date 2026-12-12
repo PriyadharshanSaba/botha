@@ -1,14 +1,15 @@
-import { and, eq, inArray, sql } from "drizzle-orm";
+import { and, asc, between, eq, inArray, sql } from "drizzle-orm";
 import { db as drizzle } from "@/app/lib/db/connection";
-import { monthlyExpenses, monthlyOtherIncome } from "@/app/lib/db/schema";
+import { expenseItems, monthlyOtherIncome } from "@/app/lib/db/schema";
 import {
   buildMonthlyFinance,
+  expenseRowsFromItems,
   monthKeysSince,
-  type MonthFinance,
+  type ExpenseItem,
+  type MonthFinanceDetail,
   type MonthIncomeRow,
-  type MonthExpenseRow,
-  type ExpenseSource,
 } from "./finance-months";
+import { dateRangeForMonths, type ZohoExpenseItem } from "@/app/lib/zoho/expense-totals";
 
 /** First month on the dashboard: May 2026, when the first invoices went out. */
 export const FINANCE_FIRST_MONTH = "2026-05";
@@ -19,9 +20,9 @@ export const FINANCE_FIRST_MONTH = "2026-05";
  * Income = taxable value (ex-GST — GST collected is owed to the government,
  * not revenue) of issued + paid invoices, both tracks, dated in that month,
  * plus any admin-entered figure in monthly_other_income.
- * Expenses = the admin-entered figure in monthly_expenses.
+ * Expenses = the sum of that month's expense_items, listed with each month.
  */
-export async function getMonthlyFinance(now: Date = new Date()): Promise<MonthFinance[]> {
+export async function getMonthlyFinance(now: Date = new Date()): Promise<MonthFinanceDetail[]> {
   const months = monthKeysSince(FINANCE_FIRST_MONTH, now);
   const first = months[0];
   const last = months[months.length - 1];
@@ -40,21 +41,18 @@ export async function getMonthlyFinance(now: Date = new Date()): Promise<MonthFi
     incomeRes.rows as { month: string; invoiced: string | number; unpaid: string | number }[]
   ).map((r) => ({ month: r.month, invoicedPaise: Number(r.invoiced), unpaidPaise: Number(r.unpaid) }));
 
-  const expenseRows = await drizzle
+  const range = dateRangeForMonths(months);
+  const items: ExpenseItem[] = await drizzle
     .select({
-      month: monthlyExpenses.month,
-      amountPaise: monthlyExpenses.amountPaise,
-      note: monthlyExpenses.note,
-      source: monthlyExpenses.source,
+      id: expenseItems.id,
+      date: expenseItems.expenseDate,
+      description: expenseItems.description,
+      amountPaise: expenseItems.amountPaise,
+      source: expenseItems.source,
     })
-    .from(monthlyExpenses)
-    .where(sql`${monthlyExpenses.month} BETWEEN ${first} AND ${last}`);
-  const expenses: MonthExpenseRow[] = expenseRows.map((r) => ({
-    month: r.month,
-    amountPaise: Number(r.amountPaise),
-    note: r.note,
-    source: r.source,
-  }));
+    .from(expenseItems)
+    .where(between(expenseItems.expenseDate, range.start, range.end))
+    .orderBy(asc(expenseItems.expenseDate), asc(expenseItems.createdAt), asc(expenseItems.id));
 
   const otherIncome = await drizzle
     .select({
@@ -65,7 +63,10 @@ export async function getMonthlyFinance(now: Date = new Date()): Promise<MonthFi
     .from(monthlyOtherIncome)
     .where(sql`${monthlyOtherIncome.month} BETWEEN ${first} AND ${last}`);
 
-  return buildMonthlyFinance(months, income, expenses, otherIncome);
+  return buildMonthlyFinance(months, income, expenseRowsFromItems(items), otherIncome).map((m) => ({
+    ...m,
+    expenseItems: items.filter((i) => i.date.startsWith(m.month)),
+  }));
 }
 
 /** Insert or replace one month's income that has no invoice. */
@@ -85,31 +86,65 @@ export async function upsertMonthlyOtherIncome(input: {
     });
 }
 
-/** Insert or replace one month's expense total. */
-export async function upsertMonthlyExpense(input: {
-  month: string;
+/** Record one expense by hand. */
+export async function addExpenseItem(input: {
+  date: string;
+  description: string;
   amountPaise: number;
-  note: string | null;
-  updatedBy: string;
-  source?: ExpenseSource;
-}): Promise<void> {
-  const now = new Date();
-  const source = input.source ?? "manual";
-  await drizzle
-    .insert(monthlyExpenses)
-    .values({ ...input, source, updatedAt: now })
-    .onConflictDoUpdate({
-      target: monthlyExpenses.month,
-      set: { amountPaise: input.amountPaise, note: input.note, source, updatedBy: input.updatedBy, updatedAt: now },
-    });
+  createdBy: string;
+}): Promise<string> {
+  const id = `exp_${crypto.randomUUID()}`;
+  await drizzle.insert(expenseItems).values({
+    id,
+    expenseDate: input.date,
+    description: input.description,
+    amountPaise: input.amountPaise,
+    source: "manual",
+    createdBy: input.createdBy,
+  });
+  return id;
 }
 
-/** Remove Zoho-sourced months (in `months`) that Zoho no longer has records for. */
-export async function deleteZohoExpenseMonths(months: string[]): Promise<number> {
-  if (months.length === 0) return 0;
-  const removed = await drizzle
-    .delete(monthlyExpenses)
-    .where(and(inArray(monthlyExpenses.month, months), eq(monthlyExpenses.source, "zoho")))
-    .returning({ month: monthlyExpenses.month });
-  return removed.length;
+/** Delete one expense. False when it no longer exists. */
+export async function deleteExpenseItem(id: string): Promise<boolean> {
+  const removed = await drizzle.delete(expenseItems).where(eq(expenseItems.id, id)).returning({ id: expenseItems.id });
+  return removed.length > 0;
+}
+
+/**
+ * Store a Zoho sync covering `months`. Months Zoho has records for are
+ * replaced entirely, hand-entered items included, so nothing is counted
+ * twice; in the rest only earlier Zoho items are removed. Returns how many
+ * months were cleared that way.
+ */
+export async function replaceWithZohoItems(
+  months: string[],
+  items: ZohoExpenseItem[],
+  createdBy: string
+): Promise<number> {
+  const monthOf = sql<string>`to_char(${expenseItems.expenseDate}, 'YYYY-MM')`;
+  const withData = [...new Set(items.map((i) => i.date.slice(0, 7)))];
+  const without = months.filter((m) => !withData.includes(m));
+
+  return drizzle.transaction(async (tx) => {
+    if (withData.length > 0) {
+      await tx.delete(expenseItems).where(inArray(monthOf, withData));
+      await tx.insert(expenseItems).values(
+        items.map((i) => ({
+          id: `exp_${crypto.randomUUID()}`,
+          expenseDate: i.date,
+          description: i.description,
+          amountPaise: i.amountPaise,
+          source: "zoho" as const,
+          createdBy,
+        }))
+      );
+    }
+    if (without.length === 0) return 0;
+    const removed = await tx
+      .delete(expenseItems)
+      .where(and(inArray(monthOf, without), eq(expenseItems.source, "zoho")))
+      .returning({ month: monthOf });
+    return new Set(removed.map((r) => r.month)).size;
+  });
 }

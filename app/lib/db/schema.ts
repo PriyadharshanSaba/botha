@@ -1,4 +1,4 @@
-import { pgTable, text, timestamp, integer, primaryKey, serial, bigserial, boolean, unique, jsonb, index, uniqueIndex, bigint } from "drizzle-orm/pg-core";
+import { pgTable, text, timestamp, integer, primaryKey, serial, bigserial, boolean, unique, jsonb, index, uniqueIndex, bigint, date } from "drizzle-orm/pg-core";
 import { sql } from "drizzle-orm";
 import type { BillingInfo, BuyerSnapshot, SupplierSnapshot, InvoiceLineItem, InvoiceNotes, InvoiceBuyerType, BlogStatRowCell, WeeklyHours } from "./types";
 import type { NwtEntry } from "@/app/lib/networth/types";
@@ -110,17 +110,20 @@ export const monthlyOtherIncome = pgTable("monthly_other_income", {
 });
 
 /**
- * monthly_expenses — one admin-entered expense total per IST month ("YYYY-MM").
- * Feeds the dashboard's income vs expense tiles until Zoho Books is wired in.
+ * expense_items — one row per expense. Feeds the dashboard's monthly expense
+ * totals and their breakdown; the month is the one expense_date falls in.
  */
-export const monthlyExpenses = pgTable("monthly_expenses", {
-  month:       text("month").primaryKey(),
+export const expenseItems = pgTable("expense_items", {
+  id:          text("id").primaryKey(),
+  expenseDate: date("expense_date", { mode: "string" }).notNull(),                           // "YYYY-MM-DD"
+  description: text("description").notNull(),
   amountPaise: bigint("amount_paise", { mode: "number" }).notNull(),
-  note:        text("note"),
   source:      text("source").$type<"manual" | "zoho">().notNull().default("manual"),
-  updatedAt:   timestamp("updated_at").defaultNow().notNull(),
-  updatedBy:   text("updated_by"),
-});
+  createdAt:   timestamp("created_at").defaultNow().notNull(),
+  createdBy:   text("created_by"),
+}, (table) => ({
+  dateIdx: index("idx_expense_items_date").on(table.expenseDate),
+}));
 
 export const cookieConsents = pgTable(
   "cookie_consents",

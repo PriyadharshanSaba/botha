@@ -1,6 +1,6 @@
 /**
  * POST /api/admin/zoho/sync — pull the dashboard months' expenses / bills
- * from Zoho Books into monthly_expenses (source='zoho').
+ * from Zoho Books into expense_items (source='zoho').
  *
  * 409 when Zoho isn't configured, 400 on a broken config, 502 when Zoho
  * rejects the call. Auth: admin cookie.

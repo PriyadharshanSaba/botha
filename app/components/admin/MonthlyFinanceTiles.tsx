@@ -1,100 +1,30 @@
 "use client";
 import { useState } from "react";
-import { useRouter } from "next/navigation";
-import { monthLabel, type MonthFinance } from "@/app/lib/admin/finance-months";
+import Link from "next/link";
+import { monthLabel, type MonthFinanceDetail } from "@/app/lib/admin/finance-months";
+import ExpensesDialog from "./ExpensesDialog";
+import OtherIncomeEditor from "./OtherIncomeEditor";
 import ZohoSyncButton from "./ZohoSyncButton";
-
-function rupees(paise: number) {
-  const sign = paise < 0 ? "−" : "";
-  return sign + "₹" + (Math.abs(paise) / 100).toLocaleString("en-IN", { maximumFractionDigits: 0 });
-}
-
-type EditorKind = "expense" | "otherIncome";
-
-const EDITORS: Record<EditorKind, { endpoint: string; label: string }> = {
-  expense: { endpoint: "/api/admin/expenses", label: "Expenses" },
-  otherIncome: { endpoint: "/api/admin/other-income", label: "Other income" },
-};
-
-function AmountEditor({ m, kind, onDone }: { m: MonthFinance; kind: EditorKind; onDone: () => void }) {
-  const { endpoint, label } = EDITORS[kind];
-  const recorded = kind === "expense" ? m.expenseRecorded : m.otherIncomePaise > 0;
-  const currentPaise = kind === "expense" ? m.expensePaise : m.otherIncomePaise;
-  const currentNote = kind === "expense" ? m.expenseNote : m.otherIncomeNote;
-  const router = useRouter();
-  const [amount, setAmount] = useState(recorded ? String(currentPaise / 100) : "");
-  const [note, setNote] = useState(currentNote ?? "");
-  const [busy, setBusy] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-
-  async function save(e: React.FormEvent) {
-    e.preventDefault();
-    const amountRs = Number(amount);
-    if (amount.trim() === "" || !Number.isFinite(amountRs) || amountRs < 0) {
-      setError("Enter an amount ≥ 0");
-      return;
-    }
-    setBusy(true);
-    setError(null);
-    const r = await fetch(endpoint, {
-      method: "PUT",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ month: m.month, amountRs, note }),
-    }).catch(() => null);
-    setBusy(false);
-    if (!r || !r.ok) {
-      const data = r ? ((await r.json().catch(() => ({}))) as { error?: string }) : {};
-      setError(data.error ?? "Could not save");
-      return;
-    }
-    onDone();
-    router.refresh();
-  }
-
-  return (
-    <form className="admin-fin-editor" onSubmit={save}>
-      <input
-        className="admin-input"
-        type="number"
-        min={0}
-        step="0.01"
-        inputMode="decimal"
-        placeholder={`${label} ₹`}
-        aria-label={`${label} for ${monthLabel(m.month)} in rupees`}
-        value={amount}
-        onChange={(e) => setAmount(e.target.value)}
-        autoFocus
-      />
-      <input
-        className="admin-input"
-        type="text"
-        maxLength={200}
-        placeholder="Note (optional)"
-        aria-label={`${label} note for ${monthLabel(m.month)}`}
-        value={note}
-        onChange={(e) => setNote(e.target.value)}
-      />
-      {error && <p className="admin-msg-err" role="alert">{error}</p>}
-      <div className="admin-fin-editor-actions">
-        <button type="submit" className="admin-btn admin-btn-sm" disabled={busy}>
-          {busy ? "Saving…" : "Save"}
-        </button>
-        <button type="button" className="admin-btn admin-btn-outline admin-btn-sm" onClick={onDone} disabled={busy}>
-          Cancel
-        </button>
-      </div>
-    </form>
-  );
-}
+import { rupees, signedRupees } from "./finance-format";
 
 export default function MonthlyFinanceTiles({
   months,
   zohoConnected,
+  title,
+  period,
+  allMonthsHref,
 }: {
-  months: MonthFinance[];
+  months: MonthFinanceDetail[];
   zohoConnected: boolean;
+  title: string;
+  /** Which months these are, e.g. "Last 6 months". */
+  period: string;
+  /** Link to the page with every month, when this is only some of them. */
+  allMonthsHref?: string;
 }) {
-  const [editing, setEditing] = useState<{ month: string; kind: EditorKind } | null>(null);
+  const [editing, setEditing] = useState<string | null>(null); // month whose other income is being edited
+  const [openMonth, setOpenMonth] = useState<string | null>(null); // month whose expenses popup is open
+  const open = months.find((m) => m.month === openMonth);
 
   // Net is only meaningful for months whose expenses are known — a month
   // without expenses must not count as pure profit.
@@ -108,12 +38,19 @@ export default function MonthlyFinanceTiles({
     <section className="admin-fin" aria-labelledby="admin-fin-title">
       <div className="admin-fin-head">
         <div>
-          <h2 id="admin-fin-title" className="admin-h2">Income vs expenses</h2>
+          <h2 id="admin-fin-title" className="admin-h2">{title}</h2>
           <p className="admin-fin-sub">
-            Since {monthLabel(months[0].month)} · income excludes GST · expenses from Zoho Books or entered manually
+            {period} · income excludes GST · expenses from Zoho Books or entered manually
           </p>
         </div>
-        <ZohoSyncButton connected={zohoConnected} />
+        <div className="admin-fin-tools">
+          <ZohoSyncButton connected={zohoConnected} />
+          {allMonthsHref && (
+            <Link href={allMonthsHref} className="admin-btn admin-btn-sm admin-btn-outline">
+              View all months
+            </Link>
+          )}
+        </div>
       </div>
 
       <div className="admin-fin-total">
@@ -153,8 +90,8 @@ export default function MonthlyFinanceTiles({
                 )}
               </header>
 
-              {editing?.month === m.month ? (
-                <AmountEditor m={m} kind={editing.kind} onDone={() => setEditing(null)} />
+              {editing === m.month ? (
+                <OtherIncomeEditor m={m} onDone={() => setEditing(null)} />
               ) : (
                 <>
                   <dl className="admin-fin-rows">
@@ -164,7 +101,7 @@ export default function MonthlyFinanceTiles({
                         <button
                           type="button"
                           className="admin-fin-value-btn"
-                          onClick={() => setEditing({ month: m.month, kind: "otherIncome" })}
+                          onClick={() => setEditing(m.month)}
                           title="Click to add or edit income without an invoice"
                           aria-label={`Edit other income for ${label}`}
                         >
@@ -191,9 +128,10 @@ export default function MonthlyFinanceTiles({
                           <button
                             type="button"
                             className="admin-fin-value-btn"
-                            onClick={() => setEditing({ month: m.month, kind: "expense" })}
-                            title={m.expenseNote ? `${m.expenseNote} · click to edit` : "Click to edit"}
-                            aria-label={`Edit expenses for ${label}`}
+                            onClick={() => setOpenMonth(m.month)}
+                            title="See what makes this up"
+                            aria-label={`${label} expenses, ${rupees(m.expensePaise)}: see breakdown`}
+                            aria-haspopup="dialog"
                           >
                             {rupees(m.expensePaise)}
                           </button>
@@ -201,8 +139,9 @@ export default function MonthlyFinanceTiles({
                           <button
                             type="button"
                             className="admin-btn admin-btn-outline admin-btn-sm"
-                            onClick={() => setEditing({ month: m.month, kind: "expense" })}
+                            onClick={() => setOpenMonth(m.month)}
                             aria-label={`Add expenses for ${label}`}
+                            aria-haspopup="dialog"
                           >
                             + Add
                           </button>
@@ -232,12 +171,10 @@ export default function MonthlyFinanceTiles({
           );
         })}
       </div>
+
+      {open && <ExpensesDialog key={open.month} m={open} onClose={() => setOpenMonth(null)} />}
     </section>
   );
-}
-
-function signedRupees(paise: number) {
-  return paise > 0 ? "+" + rupees(paise) : rupees(paise);
 }
 
 /** Expenses as a share of income: full bar = break-even, red overflow = loss. */

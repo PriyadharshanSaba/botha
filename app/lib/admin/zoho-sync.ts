@@ -1,6 +1,6 @@
 /**
  * "Sync from Zoho" — pull expenses / bills from Zoho Books for the
- * dashboard's months and store one total per month (source='zoho').
+ * dashboard's months and store them as expense items (source='zoho').
  *
  * Months with no Zoho records keep whatever an admin typed in; a month that
  * was synced earlier but now has no Zoho records is cleared.
@@ -10,7 +10,7 @@ import { readZohoConfig, type ZohoConfig } from "@/app/lib/zoho/config";
 import { createZohoBooksClient } from "@/app/lib/zoho/books-client";
 import { totalsByMonth, dateRangeForMonths } from "@/app/lib/zoho/expense-totals";
 import { monthKeysSince } from "./finance-months";
-import { FINANCE_FIRST_MONTH, upsertMonthlyExpense, deleteZohoExpenseMonths } from "./finance";
+import { FINANCE_FIRST_MONTH, replaceWithZohoItems } from "./finance";
 
 export type ZohoSyncResult = {
   months: { month: string; amountPaise: number; count: number }[];
@@ -41,19 +41,8 @@ export async function syncZohoExpenses(syncedBy: string, now: Date = new Date())
     for (const rec of rows) records.push({ source, rec });
   }
 
-  const { totals, skipped } = totalsByMonth(months, records);
-  for (const t of totals) {
-    await upsertMonthlyExpense({
-      month: t.month,
-      amountPaise: t.amountPaise,
-      note: `Zoho Books: ${t.count} record${t.count === 1 ? "" : "s"} (${config.sources.join(" + ")})`,
-      updatedBy: syncedBy,
-      source: "zoho",
-    });
-  }
-
-  const withData = new Set(totals.map((t) => t.month));
-  const clearedMonths = await deleteZohoExpenseMonths(months.filter((m) => !withData.has(m)));
+  const { totals, items, skipped } = totalsByMonth(months, records);
+  const clearedMonths = await replaceWithZohoItems(months, items, syncedBy);
 
   return { months: totals, clearedMonths, skippedRecords: skipped, sources: config.sources };
 }

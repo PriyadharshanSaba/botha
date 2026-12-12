@@ -19,6 +19,15 @@ export type ExpenseSource = "manual" | "zoho";
 
 export type MonthExpenseRow = { month: string; amountPaise: number; note: string | null; source: ExpenseSource };
 
+/** One expense on the dashboard. */
+export type ExpenseItem = {
+  id: string;
+  date: string;              // "YYYY-MM-DD"
+  description: string;
+  amountPaise: number;
+  source: ExpenseSource;
+};
+
 /** Income with no invoice, typed in by an admin. */
 export type MonthOtherIncomeRow = { month: string; amountPaise: number; note: string | null };
 
@@ -34,6 +43,9 @@ export type MonthFinance = {
   expenseSource: ExpenseSource | null;
   netPaise: number;
 };
+
+/** A month with the expenses that make up its total. */
+export type MonthFinanceDetail = MonthFinance & { expenseItems: ExpenseItem[] };
 
 export class MonthAmountInputError extends Error {}
 
@@ -97,6 +109,19 @@ export function buildMonthlyFinance(
   });
 }
 
+/** Total line items per month. A month with no items has no row: its expenses are unknown. */
+export function expenseRowsFromItems(items: ExpenseItem[]): MonthExpenseRow[] {
+  const rows = new Map<string, MonthExpenseRow>();
+  for (const item of items) {
+    const month = item.date.slice(0, 7);
+    const row = rows.get(month) ?? { month, amountPaise: 0, note: null, source: item.source };
+    row.amountPaise += item.amountPaise;
+    if (item.source === "zoho") row.source = "zoho";
+    rows.set(month, row);
+  }
+  return [...rows.values()];
+}
+
 /** "2026-12" → "Dec 2026". */
 export function monthLabel(month: string): string {
   const [y, m] = month.split("-").map(Number);
@@ -129,4 +154,28 @@ export function parseMonthAmountInput(body: unknown): { month: string; amountPai
     note = trimmed === "" ? null : trimmed;
   }
   return { month: b.month, amountPaise, note };
+}
+
+const DAY_RE = /^\d{4}-(0[1-9]|1[0-2])-\d{2}$/;
+
+function isRealDay(day: string): boolean {
+  if (!DAY_RE.test(day)) return false;
+  const d = new Date(`${day}T00:00:00Z`);
+  return !Number.isNaN(d.getTime()) && d.toISOString().slice(0, 10) === day;
+}
+
+/** Validate the admin's new-expense form body: { date, description, amountRs }. */
+export function parseExpenseItemInput(body: unknown): { date: string; description: string; amountPaise: number } {
+  if (!body || typeof body !== "object") throw new MonthAmountInputError("Body must be an object");
+  const b = body as Record<string, unknown>;
+
+  if (typeof b.date !== "string" || !isRealDay(b.date)) throw new MonthAmountInputError("Enter a valid date");
+  const description = typeof b.description === "string" ? b.description.trim() : "";
+  if (description === "") throw new MonthAmountInputError("Enter what the expense was for");
+  if (description.length > 200) throw new MonthAmountInputError("Description must be ≤ 200 characters");
+  const amountPaise =
+    typeof b.amountRs === "number" && Number.isFinite(b.amountRs) ? Math.round(b.amountRs * 100) : 0;
+  if (amountPaise <= 0) throw new MonthAmountInputError("Enter an amount above 0");
+  if (amountPaise > MAX_EXPENSE_PAISE) throw new MonthAmountInputError("Amount is too large");
+  return { date: b.date, description, amountPaise };
 }

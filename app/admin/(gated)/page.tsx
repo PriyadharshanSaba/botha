@@ -6,6 +6,9 @@ import DailyBarChart from "@/app/components/admin/DailyBarChart";
 import { PLANS } from "@/app/lib/plans";
 import "@/app/components/admin/dashboard.css";
 
+/** Months shown here; /admin/finance has all of them. */
+const DASHBOARD_MONTHS = 6;
+
 function planName(id: string) {
   const p = PLANS.find((p) => p.id === id);
   return p?.name ?? id;
@@ -19,7 +22,13 @@ export default async function AdminDashboardPage() {
       <h1 className="admin-h1">Dashboard</h1>
       <p className="admin-sub">Live metrics, excluding test emails.</p>
 
-      <MonthlyFinanceTiles months={finance} zohoConnected={isZohoConfigured()} />
+      <MonthlyFinanceTiles
+        months={finance.slice(-DASHBOARD_MONTHS)}
+        zohoConnected={isZohoConfigured()}
+        title="Income vs expenses"
+        period={`Last ${DASHBOARD_MONTHS} months`}
+        allMonthsHref="/admin/finance"
+      />
 
       <section>
         <h2 className="admin-h2">Active plans</h2>
