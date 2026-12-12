@@ -8,22 +8,22 @@ export default async function AdminToolsPage() {
       <h1 className="admin-h1">Tools</h1>
       <p className="admin-sub">Internal admin utilities.</p>
 
-      <section className="admin-tile" style={{ marginTop: 16, maxWidth: 560 }}>
-        <div className="admin-tile-label">User emails — weekly insights export</div>
-        <div style={{ marginTop: 8, fontSize: 13, color: "#6B6460", lineHeight: 1.55 }}>
-          Downloads a CSV of every email.
-        </div>
-        <div style={{ marginTop: 14, display: "flex", alignItems: "center", gap: 12, flexWrap: "wrap" }}>
-          <a
-            href="/api/admin/tools/emails-csv"
-            className="admin-btn"
-            download
-          >
-            Download CSV ({emails.length} emails)
-          </a>
-          <span style={{ fontSize: 12, color: "#6B6460" }}>
+      <section className="admin-card">
+        <h2 className="admin-h2">User emails — weekly insights export</h2>
+        <div className="admin-form">
+          <p className="muted">Downloads a CSV of every email.</p>
+          <div className="admin-btn-row">
+            <a
+              href="/api/admin/tools/emails-csv"
+              className="admin-btn"
+              download
+            >
+              Download CSV ({emails.length} emails)
+            </a>
+          </div>
+          <p className="admin-field-hint">
             Filename: <span className="mono">bodha-emails-YYYY-MM-DD.csv</span>
-          </span>
+          </p>
         </div>
       </section>
     </main>

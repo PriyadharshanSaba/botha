@@ -28,23 +28,19 @@ export default function DailyBarChart({
   useEffect(() => {
     const canvas = canvasRef.current;
     if (!canvas) return;
-    const ctx = canvas.getContext("2d");
-    if (!ctx) return;
 
     chartRef.current?.destroy();
 
-    // Gold gradient (matches webapp accent palette).
-    const gradient = ctx.createLinearGradient(0, 0, 0, canvas.height || 200);
-    gradient.addColorStop(0, "#d4a017");
-    gradient.addColorStop(1, "rgba(232, 208, 138, 0.55)");
-
-    const hoverGradient = ctx.createLinearGradient(0, 0, 0, canvas.height || 200);
-    hoverGradient.addColorStop(0, "#b8881a");
-    hoverGradient.addColorStop(1, "rgba(201, 168, 76, 0.85)");
+    // Canvas can't resolve CSS variables, so read the palette and font off the element.
+    const css = getComputedStyle(canvas);
+    const token = (name: string) => css.getPropertyValue(name).trim();
+    const family = css.fontFamily;
+    const ink = token("--ink");
+    const muted = token("--text-muted");
 
     const maxVal = Math.max(1, ...points.map((p) => p.count));
 
-    chartRef.current = new Chart(canvas, {
+    const chart: Chart = new Chart(canvas, {
       type: "bar",
       data: {
         labels: points.map((p) => {
@@ -57,8 +53,8 @@ export default function DailyBarChart({
           {
             label,
             data: points.map((p) => p.count),
-            backgroundColor: gradient,
-            hoverBackgroundColor: hoverGradient,
+            backgroundColor: token("--gold-head"),
+            hoverBackgroundColor: ink,
             borderRadius: 6,
             borderSkipped: false,
             maxBarThickness: 32,
@@ -72,13 +68,13 @@ export default function DailyBarChart({
         plugins: {
           legend: { display: false },
           tooltip: {
-            backgroundColor: "#0d0d0d",
-            titleColor: "#e8d08a",
-            titleFont: { size: 11, weight: 600 },
-            bodyColor: "#fff",
-            bodyFont: { size: 13, weight: 600 },
+            backgroundColor: ink,
+            titleColor: token("--gold-light"),
+            titleFont: { family, size: 12, weight: 600 },
+            bodyColor: token("--white"),
+            bodyFont: { family, size: 14, weight: 600 },
             padding: 10,
-            cornerRadius: 8,
+            cornerRadius: 12,
             displayColors: false,
             callbacks: {
               label: (ctx) => `${ctx.parsed.y}`,
@@ -90,8 +86,8 @@ export default function DailyBarChart({
             grid: { display: false },
             border: { display: false },
             ticks: {
-              color: "#94a3b8",
-              font: { size: 10, weight: 500 },
+              color: muted,
+              font: { family, size: 12, weight: 500 },
               maxRotation: 0,
               autoSkipPadding: 8,
             },
@@ -99,11 +95,11 @@ export default function DailyBarChart({
           y: {
             beginAtZero: true,
             suggestedMax: Math.ceil(maxVal * 1.2),
-            grid: { color: "rgba(13, 13, 13, 0.05)" },
+            grid: { color: "rgba(13, 13, 13, 0.07)" },
             border: { display: false },
             ticks: {
-              color: "#94a3b8",
-              font: { size: 10 },
+              color: muted,
+              font: { family, size: 12 },
               precision: 0,
               stepSize: Math.max(1, Math.ceil(maxVal / 4)),
             },
@@ -111,9 +107,15 @@ export default function DailyBarChart({
         },
       },
     });
+    chartRef.current = chart;
+
+    // Redraw once Inter has loaded; text already on the canvas keeps the fallback font.
+    document.fonts.ready.then(() => {
+      if (chartRef.current === chart) chart.update("none");
+    });
 
     return () => {
-      chartRef.current?.destroy();
+      chart.destroy();
       chartRef.current = null;
     };
   }, [points, label]);

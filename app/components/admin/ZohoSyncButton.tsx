@@ -39,7 +39,7 @@ export default function ZohoSyncButton({ connected }: { connected: boolean }) {
 
   return (
     <div className="admin-zoho">
-      <button type="button" className="admin-btn admin-btn-outline admin-zoho-btn" onClick={sync} disabled={busy}>
+      <button type="button" className="admin-btn admin-btn-outline admin-btn-sm" onClick={sync} disabled={busy}>
         {busy ? "Syncing…" : "Sync from Zoho"}
       </button>
       {message && (

@@ -1,0 +1,245 @@
+/* Invoices and subscribers ledger: manual invoice form, paid toggle, table extras.
+   Loaded after admin.css. */
+
+/* ── Tables ── */
+.admin-invoice-nowrap { white-space: nowrap; }
+.admin-invoice-status { text-transform: capitalize; }
+.admin-invoice-link {
+  min-height: 40px;
+  display: inline-flex;
+  align-items: center;
+}
+@media (min-width: 761px) {
+  .admin-table.admin-invoice-table { min-width: 940px; }
+}
+
+/* ── Paid toggle ── the tick and the word carry the state; colour only supports it. */
+.admin-paid {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+}
+.admin-paid-toggle {
+  min-height: 40px;
+  padding: 0 16px 0 12px;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  border: 1.5px solid transparent;
+  border-radius: 100px;
+  font-size: 14px;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.admin-paid-toggle.is-paid {
+  background: var(--admin-ok-bg);
+  color: var(--admin-ok);
+}
+.admin-paid-toggle.is-unpaid {
+  background: var(--admin-warn-bg);
+  color: var(--admin-warn);
+}
+.admin-paid-toggle:hover { border-color: currentColor; }
+.admin-paid-toggle:has(input:focus-visible) {
+  outline: 2px solid var(--gold-text);
+  outline-offset: 2px;
+}
+.admin-paid-toggle input {
+  width: 18px;
+  height: 18px;
+  accent-color: var(--admin-ok);
+  cursor: inherit;
+}
+.admin-paid-toggle:has(input:disabled) {
+  opacity: 0.6;
+  cursor: progress;
+}
+.admin-paid-error {
+  font-size: 13px;
+  line-height: 1.4;
+  color: var(--admin-err);
+}
+
+/* ── Manual invoice form ── */
+.admin-card.admin-invoice-card {
+  max-width: none;
+  margin-bottom: 48px;
+}
+.admin-invoice-form { gap: 32px; }
+/* Keeps monospaced inputs at 16px so iOS does not zoom on focus. */
+.admin-invoice-form .admin-input.mono { font-size: 16px; }
+
+.admin-invoice-fieldset {
+  min-width: 0;
+  border: none;
+}
+.admin-invoice-fieldset + .admin-invoice-fieldset {
+  padding-top: 28px;
+  border-top: 1px solid var(--admin-line);
+}
+.admin-invoice-fieldset:disabled { opacity: 0.6; }
+/* Floated so the legend sits inside the fieldset padding, not on its top border. */
+.admin-invoice-legend {
+  float: left;
+  width: 100%;
+  padding-bottom: 16px;
+  font-size: 18px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1.3;
+}
+.admin-invoice-legend + * { clear: both; }
+.admin-invoice-legend:has(+ .admin-invoice-hint) { padding-bottom: 4px; }
+.admin-invoice-hint { padding-bottom: 16px; }
+.admin-invoice-grid {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 18px 16px;
+}
+.admin-invoice-grid > .admin-field { grid-column: span 3; }
+.admin-invoice-grid > .admin-invoice-third { grid-column: span 2; }
+
+/* ── Line items ── one row on desktop, two on tablets, a stacked block on phones. */
+.admin-invoice-lines {
+  margin-bottom: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.admin-invoice-line {
+  padding: 16px;
+  display: grid;
+  grid-template-columns:
+    minmax(0, 1fr) 112px 80px 92px 128px minmax(112px, max-content) 44px;
+  gap: 14px 10px;
+  align-items: end;
+  border-radius: 18px;
+  background: var(--cream);
+}
+.admin-invoice-line .admin-field label,
+.admin-invoice-line-amount-label {
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+  color: var(--slate);
+}
+/* Spinner arrows would cover the digits in the narrow quantity and rate fields. */
+.admin-invoice-line input[type="number"] {
+  appearance: textfield;
+  -moz-appearance: textfield;
+}
+.admin-invoice-line input[type="number"]::-webkit-inner-spin-button,
+.admin-invoice-line input[type="number"]::-webkit-outer-spin-button {
+  margin: 0;
+  -webkit-appearance: none;
+}
+.admin-invoice-line-no { display: none; }
+.admin-invoice-line-amount {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 8px;
+}
+.admin-invoice-line-amount output {
+  height: 48px;
+  display: flex;
+  align-items: center;
+  font-size: 15px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.admin-invoice-line-remove {
+  width: 44px;
+  height: 44px;
+  margin-bottom: 2px;
+  padding: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+.admin-invoice-line-remove svg { flex-shrink: 0; }
+.admin-invoice-line-remove span { display: none; }
+
+/* ── Totals ── */
+.admin-invoice-foot {
+  padding-top: 28px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  border-top: 1px solid var(--admin-line);
+}
+.admin-invoice-subtotal {
+  min-width: 0;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--slate);
+}
+.admin-invoice-subtotal strong {
+  display: block;
+  margin: 2px 0 4px;
+  font-size: 28px;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  line-height: 1.25;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink);
+  overflow-wrap: anywhere;
+}
+
+/* ── Tablet ── */
+@media (max-width: 1000px) {
+  .admin-invoice-line {
+    grid-template-columns:
+      minmax(0, 1.1fr) minmax(0, 0.8fr) minmax(0, 0.9fr) minmax(0, 1.25fr)
+      minmax(112px, max-content) 44px;
+  }
+  .admin-invoice-line-desc { grid-column: 1 / -1; }
+}
+
+/* ── Phone ── */
+@media (max-width: 760px) {
+  .admin-paid { align-items: flex-end; }
+  .admin-card.admin-invoice-card { margin-bottom: 40px; }
+  .admin-invoice-form { gap: 28px; }
+  .admin-invoice-grid { grid-template-columns: minmax(0, 1fr); }
+  .admin-invoice-grid > .admin-field,
+  .admin-invoice-grid > .admin-invoice-third { grid-column: auto; }
+
+  .admin-invoice-line {
+    padding: 16px 14px;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .admin-invoice-line-no {
+    display: block;
+    grid-column: 1 / -1;
+    font-size: 15px;
+    font-weight: 700;
+  }
+  .admin-invoice-line-amount {
+    grid-column: 1 / -1;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .admin-invoice-line-amount output {
+    height: auto;
+    font-size: 17px;
+  }
+  .admin-invoice-line-remove {
+    grid-column: 1 / -1;
+    width: 100%;
+    margin: 0;
+  }
+  .admin-invoice-line-remove span { display: inline; }
+  .admin-invoice-fieldset > .admin-btn-row .admin-btn,
+  .admin-invoice-foot .admin-btn {
+    width: 100%;
+    min-height: 48px;
+  }
+}

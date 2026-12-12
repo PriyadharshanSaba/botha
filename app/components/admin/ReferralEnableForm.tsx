@@ -48,7 +48,7 @@ export default function ReferralEnableForm() {
   }
 
   return (
-    <section style={{ marginBottom: 32 }}>
+    <section>
       <h2 className="admin-h2">Enable referral</h2>
       <div className="admin-card">
         <form onSubmit={submit} className="admin-form">
@@ -130,7 +130,7 @@ export default function ReferralEnableForm() {
             <label className="admin-label" htmlFor="ref-exp">Expires (optional)</label>
             <input
               id="ref-exp"
-              className="admin-input"
+              className="admin-input mtg-native"
               type="date"
               value={expires}
               onChange={(e) => setExpires(e.target.value)}

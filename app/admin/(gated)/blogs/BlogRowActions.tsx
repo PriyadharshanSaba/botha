@@ -35,12 +35,12 @@ export default function BlogRowActions({ slug, status }: Props) {
 
   return (
     <div className="admin-blogs-actions">
-      <Link href={`/admin/blogs/${slug}/edit`} className="admin-btn-link">Edit</Link>
+      <Link href={`/admin/blogs/${slug}/edit`} className="admin-btn admin-btn-sm admin-btn-outline">Edit</Link>
       {status === "published" ? (
         <button
           onClick={() => call("unpublish")}
           disabled={busy !== null}
-          className="admin-btn-link"
+          className="admin-btn admin-btn-sm admin-btn-outline"
         >
           {busy === "unpublish" ? "…" : "Unpublish"}
         </button>
@@ -48,7 +48,7 @@ export default function BlogRowActions({ slug, status }: Props) {
         <button
           onClick={() => call("publish")}
           disabled={busy !== null}
-          className="admin-btn-link"
+          className="admin-btn admin-btn-sm admin-btn-outline"
         >
           {busy === "publish" ? "…" : "Publish"}
         </button>
@@ -56,7 +56,7 @@ export default function BlogRowActions({ slug, status }: Props) {
       <button
         onClick={() => call("delete")}
         disabled={busy !== null}
-        className="admin-btn-link admin-btn-danger"
+        className="admin-btn-danger"
       >
         {busy === "delete" ? "…" : "Delete"}
       </button>

@@ -1,6 +1,9 @@
 "use client";
+import Image from "next/image";
 import { useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
+import { inter } from "@/app/fonts";
+import "@/app/components/ui/ui.css";
 import "@/app/components/admin/admin.css";
 
 export default function AdminLoginPage() {
@@ -51,9 +54,10 @@ export default function AdminLoginPage() {
   }
 
   return (
-    <main className="admin-login-page">
+    <main className={`ui-page admin-login-page ${inter.className}`}>
       <div className="admin-login-card">
-        <div className="admin-login-eyebrow">Botha · Admin</div>
+        <Image src="/landing/bodha-logo.png" alt="Bodha Ventures" width={421} height={151} priority className="admin-login-logo" />
+        <span className="ui-eyebrow">Admin</span>
         <h1 className="admin-login-title">Sign in</h1>
         <p className="admin-login-sub">Restricted access. Authorized emails only.</p>
 
@@ -65,6 +69,7 @@ export default function AdminLoginPage() {
                 id="admin-email"
                 className="admin-input"
                 type="email"
+                autoComplete="email"
                 autoFocus
                 required
                 value={email}
@@ -79,7 +84,7 @@ export default function AdminLoginPage() {
 
         {stage === "otp" && (
           <form onSubmit={verifyOtp} className="admin-form">
-            <p style={{ fontSize: 13, color: "#475569" }}>OTP sent to {email}</p>
+            <p className="admin-login-sent">OTP sent to {email}</p>
             <div className="admin-field">
               <label htmlFor="admin-otp" className="admin-label">OTP</label>
               <input
@@ -87,6 +92,7 @@ export default function AdminLoginPage() {
                 className="admin-input"
                 type="text"
                 inputMode="numeric"
+                autoComplete="one-time-code"
                 autoFocus
                 required
                 value={otp}

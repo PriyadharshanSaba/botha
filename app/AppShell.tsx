@@ -19,7 +19,9 @@ export default function AppShell({
   const [isLoggedIn, setIsLoggedIn] = useState(initialLoggedIn);
 
   // middleware already handles protection!
-  const showHeader = pathname !== "/signin";
+  // The admin portal has its own nav, so the public header and footer stay out of it.
+  const isAdmin = pathname === "/admin" || pathname.startsWith("/admin/");
+  const showHeader = pathname !== "/signin" && !isAdmin;
 
   // These pages have their own inline footer
   const hasOwnFooter =

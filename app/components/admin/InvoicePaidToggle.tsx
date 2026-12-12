@@ -37,16 +37,18 @@ export default function InvoicePaidToggle({
   }
 
   return (
-    <label className="admin-paid-toggle" title={error ?? undefined}>
-      <input
-        type="checkbox"
-        checked={checked}
-        disabled={busy}
-        onChange={(e) => toggle(e.target.checked)}
-        aria-label={`Mark ${invoiceLabel} as ${checked ? "unpaid" : "paid"}`}
-      />
-      <span className={checked ? "admin-paid-yes" : "admin-paid-no"}>{checked ? "Paid" : "Unpaid"}</span>
+    <div className="admin-paid">
+      <label className={`admin-paid-toggle ${checked ? "is-paid" : "is-unpaid"}`} title={error ?? undefined}>
+        <input
+          type="checkbox"
+          checked={checked}
+          disabled={busy}
+          onChange={(e) => toggle(e.target.checked)}
+          aria-label={`Mark ${invoiceLabel} as ${checked ? "unpaid" : "paid"}`}
+        />
+        <span>{checked ? "Paid" : "Unpaid"}</span>
+      </label>
       {error && <span className="admin-paid-error" role="alert">{error}</span>}
-    </label>
+    </div>
   );
 }

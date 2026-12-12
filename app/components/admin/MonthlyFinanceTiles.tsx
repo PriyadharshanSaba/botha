@@ -63,12 +63,12 @@ function ExpenseEditor({ m, onDone }: { m: MonthFinance; onDone: () => void }) {
         value={note}
         onChange={(e) => setNote(e.target.value)}
       />
-      {error && <p className="admin-fin-error" role="alert">{error}</p>}
+      {error && <p className="admin-msg-err" role="alert">{error}</p>}
       <div className="admin-fin-editor-actions">
-        <button type="submit" className="admin-btn" disabled={busy}>
+        <button type="submit" className="admin-btn admin-btn-sm" disabled={busy}>
           {busy ? "Saving…" : "Save"}
         </button>
-        <button type="button" className="admin-btn admin-btn-outline" onClick={onDone} disabled={busy}>
+        <button type="button" className="admin-btn admin-btn-outline admin-btn-sm" onClick={onDone} disabled={busy}>
           Cancel
         </button>
       </div>
@@ -96,13 +96,16 @@ export default function MonthlyFinanceTiles({
   return (
     <section className="admin-fin" aria-labelledby="admin-fin-title">
       <div className="admin-fin-head">
-        <div className="admin-fin-intro">
+        <div>
           <h2 id="admin-fin-title" className="admin-h2">Income vs expenses</h2>
           <p className="admin-fin-sub">
             Last {months.length} months · income excludes GST · expenses from Zoho Books or entered manually
           </p>
-          <ZohoSyncButton connected={zohoConnected} />
         </div>
+        <ZohoSyncButton connected={zohoConnected} />
+      </div>
+
+      <div className="admin-fin-total">
         <dl className="admin-fin-summary">
           <div>
             <dt>Income</dt>
@@ -116,14 +119,14 @@ export default function MonthlyFinanceTiles({
             <dt>Net</dt>
             <dd>{recorded.length ? signedRupees(net) : "—"}</dd>
           </div>
-          {missing > 0 && (
-            <p className="admin-fin-summary-hint">
-              {recorded.length === 0
-                ? "Add expenses to see net"
-                : `Expenses & net cover only ${recorded.map((m) => monthLabel(m.month).split(" ")[0]).join(", ")}`}
-            </p>
-          )}
         </dl>
+        {missing > 0 && (
+          <p className="admin-fin-summary-hint">
+            {recorded.length === 0
+              ? "Add expenses to see net"
+              : `Expenses & net cover only ${recorded.map((m) => monthLabel(m.month).split(" ")[0]).join(", ")}`}
+          </p>
+        )}
       </div>
 
       <div className="admin-fin-grid">
@@ -135,9 +138,7 @@ export default function MonthlyFinanceTiles({
               <header className="admin-fin-month">
                 <span>{label}</span>
                 {m.expenseSource && (
-                  <span className={`admin-fin-source is-${m.expenseSource}`}>
-                    {m.expenseSource === "zoho" ? "Zoho" : "Manual"}
-                  </span>
+                  <span className="admin-pill">{m.expenseSource === "zoho" ? "Zoho" : "Manual"}</span>
                 )}
               </header>
 
@@ -172,7 +173,7 @@ export default function MonthlyFinanceTiles({
                         ) : (
                           <button
                             type="button"
-                            className="admin-fin-add"
+                            className="admin-btn admin-btn-outline admin-btn-sm"
                             onClick={() => setEditing(m.month)}
                             aria-label={`Add expenses for ${label}`}
                           >
@@ -188,7 +189,9 @@ export default function MonthlyFinanceTiles({
                       <>
                         <BreakEvenBar incomePaise={m.incomePaise} expensePaise={m.expensePaise} />
                         <div className="admin-fin-net-row">
-                          <span className="admin-fin-badge">{status === "up" ? "Profit" : "Loss"}</span>
+                          <span className={`admin-pill ${status === "up" ? "admin-pill-ok" : "admin-pill-err"}`}>
+                            {status === "up" ? "Profit" : "Loss"}
+                          </span>
                           <span className="admin-fin-net-value">{signedRupees(m.netPaise)}</span>
                         </div>
                       </>

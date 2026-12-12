@@ -8,7 +8,6 @@ import ManualInvoiceLineItems, {
   type LineItemDraft,
 } from "./ManualInvoiceLineItems";
 
-
 type BuyerDraft = {
   name: string;
   email: string;
@@ -40,16 +39,24 @@ const EMPTY_BUYER: BuyerDraft = {
   pincode: "",
 };
 
-const BUYER_FIELDS: { key: keyof BuyerDraft; label: string; required?: boolean; type?: string; mono?: boolean }[] = [
+const BUYER_FIELDS: {
+  key: keyof BuyerDraft;
+  label: string;
+  required?: boolean;
+  type?: string;
+  mono?: boolean;
+  /** Shares a row of three on desktop instead of two. */
+  third?: boolean;
+}[] = [
   { key: "name", label: "Buyer name", required: true },
   { key: "email", label: "Email", type: "email" },
   { key: "gstin", label: "GSTIN", mono: true },
   { key: "pan", label: "PAN", mono: true },
   { key: "line1", label: "Address line 1" },
   { key: "line2", label: "Address line 2" },
-  { key: "city", label: "City" },
-  { key: "state", label: "State" },
-  { key: "pincode", label: "PIN code", mono: true },
+  { key: "city", label: "City", third: true },
+  { key: "state", label: "State", third: true },
+  { key: "pincode", label: "PIN code", mono: true, third: true },
 ];
 
 export default function ManualInvoiceForm() {
@@ -137,18 +144,18 @@ export default function ManualInvoiceForm() {
   }
 
   return (
-    <section style={{ marginBottom: 32 }}>
+    <section>
       <h2 className="admin-h2">Issue manual invoice</h2>
-      <div className="admin-editor-section">
-        <form onSubmit={submit} className="admin-form" aria-busy={busy}>
+      <div className="admin-card admin-invoice-card">
+        <form onSubmit={submit} className="admin-form admin-invoice-form" aria-busy={busy}>
           <fieldset className="admin-invoice-fieldset" disabled={busy} aria-describedby="inv-buyer-hint">
-            <legend className="admin-field-label">Buyer</legend>
-            <span className="admin-field-hint" id="inv-buyer-hint">
+            <legend className="admin-invoice-legend">Buyer</legend>
+            <span className="admin-field-hint admin-invoice-hint" id="inv-buyer-hint">
               GSTIN or full address required (sets place of supply). Indian buyers only.
             </span>
-            <div className="admin-editor-grid">
+            <div className="admin-invoice-grid">
               {BUYER_FIELDS.map((f) => (
-                <div className="admin-field" key={f.key}>
+                <div className={`admin-field${f.third ? " admin-invoice-third" : ""}`} key={f.key}>
                   <label htmlFor={`inv-buyer-${f.key}`}>
                     {f.label}
                     {f.required ? " *" : ""}
@@ -168,8 +175,8 @@ export default function ManualInvoiceForm() {
           </fieldset>
 
           <fieldset className="admin-invoice-fieldset" disabled={busy}>
-            <legend className="admin-field-label">Invoice</legend>
-            <div className="admin-editor-grid">
+            <legend className="admin-invoice-legend">Invoice</legend>
+            <div className="admin-invoice-grid">
               <div className="admin-field">
                 <label htmlFor="inv-payment-schedule">Payment schedule</label>
                 <textarea
@@ -208,12 +215,11 @@ export default function ManualInvoiceForm() {
             onRemove={removeItem}
           />
 
-          <p className="admin-invoice-subtotal" aria-live="polite">
-            Subtotal (ex-GST): <strong className="mono">{formatRupees(subtotalPaise)}</strong>
-            <span className="admin-field-hint">GST is computed server-side when the invoice is issued.</span>
-          </p>
-
-          <div className="admin-btn-row">
+          <div className="admin-invoice-foot">
+            <p className="admin-invoice-subtotal" aria-live="polite">
+              Subtotal (ex-GST) <strong>{formatRupees(subtotalPaise)}</strong>
+              <span className="admin-field-hint">GST is computed server-side when the invoice is issued.</span>
+            </p>
             <button type="submit" className="admin-btn" disabled={busy}>
               {busy ? "Issuing…" : "Issue invoice"}
             </button>

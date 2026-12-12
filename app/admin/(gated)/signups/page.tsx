@@ -1,5 +1,6 @@
 import { getSignupsLedger } from "@/app/lib/admin/signups";
 import { PLANS } from "@/app/lib/plans";
+import "@/app/components/admin/invoices.css";
 
 function rupees(paise: number) {
   return (paise / 100).toLocaleString("en-IN", { maximumFractionDigits: 0 });
@@ -45,18 +46,22 @@ export default async function SignupsLedgerPage() {
           <tbody>
             {rows.map((r) => (
               <tr key={r.subscriptionId}>
-                <td>{fmtDate(r.createdAt)}</td>
-                <td>{[r.firstName, r.lastName].filter(Boolean).join(" ") || "—"}</td>
-                <td className="mono">{r.email}</td>
-                <td>{planName(r.planId)}</td>
-                <td className="right mono">₹{rupees(r.amountPaise)}</td>
-                <td>
+                <td data-label="Date (IST)">{fmtDate(r.createdAt)}</td>
+                <td className="admin-td-title">{[r.firstName, r.lastName].filter(Boolean).join(" ") || "—"}</td>
+                <td data-label="Email">
+                  <span className="mono">{r.email}</span>
+                </td>
+                <td data-label="Plan">{planName(r.planId)}</td>
+                <td className="right" data-label="Amount">
+                  <span className="mono">₹{rupees(r.amountPaise)}</span>
+                </td>
+                <td data-label="Invoice">
                   {r.invoiceId ? (
                     <a
                       href={`/api/billing/invoice/${r.invoiceId}/pdf`}
                       target="_blank"
                       rel="noreferrer"
-                      className="admin-table-link mono"
+                      className="admin-table-link admin-invoice-link mono"
                     >
                       {r.invoiceNumber || "View"}
                     </a>

@@ -44,22 +44,26 @@ export default function ReferralOffersTable({ rows }: { rows: ActiveOfferRow[] }
           <tbody>
             {rows.map((r) => (
               <tr key={r.code}>
-                <td>
-                  {r.ownerEmail}
-                  <br />
-                  <span className="muted">
-                    {[r.ownerFirstName, r.ownerLastName].filter(Boolean).join(" ")}
-                  </span>
+                <td className="admin-td-title" data-label="Owner">
+                  <div>
+                    {r.ownerEmail}
+                    <br />
+                    <span className="muted">
+                      {[r.ownerFirstName, r.ownerLastName].filter(Boolean).join(" ")}
+                    </span>
+                  </div>
                 </td>
-                <td className="mono">{r.code}</td>
-                <td>{discountLabel(r)}</td>
-                <td>
+                <td data-label="Code">
+                  <span className="mono">{r.code}</span>
+                </td>
+                <td data-label="Discount">{discountLabel(r)}</td>
+                <td data-label="Expires">
                   {r.expiresAt
                     ? new Date(r.expiresAt).toLocaleDateString("en-IN")
                     : "—"}
                 </td>
-                <td className="right">{r.redemptions}</td>
-                <td className="right">
+                <td className="right" data-label="Redemptions">{r.redemptions}</td>
+                <td className="right mtg-td-action">
                   <button
                     className="admin-btn-danger"
                     onClick={() => deactivate(r.code)}

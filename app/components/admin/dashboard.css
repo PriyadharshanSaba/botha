@@ -1,0 +1,318 @@
+/* ================================
+   ADMIN DASHBOARD (loaded after admin.css)
+   Income vs expenses, metric tiles, active plans, daily charts.
+================================ */
+
+/* ── Income vs expenses ── */
+.admin-fin {
+  margin-bottom: 48px;
+  font-variant-numeric: tabular-nums;
+}
+.admin-fin-head {
+  margin-bottom: 20px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px 32px;
+}
+.admin-fin-head .admin-h2 { margin-bottom: 6px; }
+.admin-fin-sub {
+  font-size: 14px;
+  line-height: 1.55;
+  color: var(--text-muted);
+}
+
+/* Zoho sync */
+.admin-zoho {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 14px;
+}
+.admin-zoho-status {
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--text-muted);
+  overflow-wrap: anywhere;
+}
+.admin-zoho-status.is-error { color: var(--admin-err); }
+
+/* Totals across all months */
+.admin-fin-total {
+  margin-bottom: 16px;
+  padding: 28px;
+  border-radius: 24px;
+  background: var(--cream);
+}
+.admin-fin-summary {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 24px;
+}
+.admin-fin-summary dt {
+  margin-bottom: 6px;
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--text-muted);
+}
+.admin-fin-summary dd {
+  font-size: clamp(24px, 2.8vw, 34px);
+  font-weight: 700;
+  letter-spacing: -0.035em;
+  line-height: 1.15;
+  white-space: nowrap;
+}
+.admin-fin-summary .is-up dd { color: var(--admin-ok); }
+.admin-fin-summary .is-down dd { color: var(--admin-err); }
+.admin-fin-summary-hint {
+  margin-top: 18px;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--text-muted);
+}
+
+/* Month cards */
+.admin-fin-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+}
+.admin-fin-card {
+  min-width: 0;
+  padding: 22px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  border: 1px solid var(--admin-line);
+  border-radius: 20px;
+  background: var(--white);
+}
+.admin-fin-month {
+  min-height: 26px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 17px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+.admin-fin-month .admin-pill { letter-spacing: 0; }
+.admin-fin-rows > div {
+  min-height: 34px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 15px;
+}
+.admin-fin-rows dt { color: var(--text-muted); }
+.admin-fin-rows dd {
+  font-weight: 600;
+  white-space: nowrap;
+}
+.admin-fin-rows .admin-fin-unpaid dt,
+.admin-fin-rows .admin-fin-unpaid dd { color: var(--admin-warn); }
+.admin-fin-value-btn {
+  min-width: 44px;
+  min-height: 40px;
+  border: none;
+  border-radius: 6px;
+  background: none;
+  font: inherit;
+  font-variant-numeric: inherit;
+  text-align: right;
+  color: var(--ink);
+  text-decoration: underline dotted var(--text-muted);
+  text-underline-offset: 5px;
+}
+.admin-fin-value-btn:hover { text-decoration: underline solid var(--ink); }
+.admin-fin-value-btn:focus-visible {
+  outline: 2px solid var(--gold-text);
+  outline-offset: 2px;
+}
+
+/* Net: pinned to the card's foot so it lines up across a row */
+.admin-fin-net {
+  margin-top: auto;
+  padding-top: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  border-top: 1px solid var(--admin-line);
+}
+.admin-fin-net-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.admin-fin-net-value {
+  font-size: 24px;
+  font-weight: 700;
+  letter-spacing: -0.035em;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+.admin-fin-card.is-up .admin-fin-net-value { color: var(--admin-ok); }
+.admin-fin-card.is-down .admin-fin-net-value { color: var(--admin-err); }
+.admin-fin-net-pending {
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--text-muted);
+}
+.admin-fin-bar {
+  height: 6px;
+  overflow: hidden;
+  border-radius: 100px;
+  background: var(--admin-line);
+}
+.admin-fin-bar-fill {
+  height: 100%;
+  border-radius: inherit;
+  background: var(--admin-ok);
+}
+.admin-fin-bar-fill.is-over { background: var(--admin-err); }
+
+/* Inline expense editor */
+.admin-fin-editor {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.admin-fin-editor .admin-msg-err { margin-top: 0; }
+.admin-fin-editor-actions {
+  display: flex;
+  gap: 10px;
+}
+.admin-fin-editor-actions .admin-btn { flex: 1; }
+
+/* ── Metric tiles ── */
+.admin-metrics {
+  margin-bottom: 48px;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+.admin-tile {
+  padding: 24px;
+  border: 1px solid var(--admin-line);
+  border-radius: 20px;
+  background: var(--white);
+}
+.admin-tile-label {
+  margin-bottom: 6px;
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--text-muted);
+}
+.admin-tile-value {
+  font-size: clamp(24px, 2.8vw, 34px);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.035em;
+  line-height: 1.15;
+  white-space: nowrap;
+}
+
+/* ── Active plans ── */
+.admin-plan-list {
+  margin: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  list-style: none;
+}
+.admin-plan-chip {
+  min-height: 40px;
+  padding: 8px 16px;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  border-radius: 100px;
+  background: var(--cream);
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--slate);
+}
+.admin-plan-chip-count {
+  font-weight: 700;
+  color: var(--gold-text);
+}
+.admin-plan-empty {
+  font-size: 15px;
+  color: var(--text-muted);
+}
+
+/* ── Daily charts ── */
+.admin-charts {
+  margin-top: 48px;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+.admin-chart-card {
+  min-width: 0;
+  padding: 24px 24px 18px;
+  border: 1px solid var(--admin-line);
+  border-radius: 20px;
+  background: var(--white);
+}
+.admin-chart-title {
+  font-size: 17px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+.admin-chart-sub {
+  margin: 4px 0 12px;
+  font-size: 14px;
+  color: var(--text-muted);
+}
+.admin-chart-canvas-wrap {
+  position: relative;
+  height: 220px;
+}
+
+/* ── Tablet ── */
+@media (max-width: 1000px) {
+  .admin-fin-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+/* ── Phone ── */
+@media (max-width: 760px) {
+  .admin-fin,
+  .admin-metrics { margin-bottom: 40px; }
+  .admin-fin-grid,
+  .admin-metrics,
+  .admin-charts {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+  }
+  .admin-charts { margin-top: 40px; }
+
+  /* Totals and metric tiles become label / amount rows. */
+  .admin-fin-total {
+    margin-bottom: 12px;
+    padding: 20px 18px;
+    border-radius: 20px;
+  }
+  .admin-fin-summary {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+  }
+  .admin-fin-summary > div,
+  .admin-metrics .admin-tile {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  .admin-fin-summary dt,
+  .admin-metrics .admin-tile-label { margin-bottom: 0; }
+  .admin-fin-summary-hint { margin-top: 14px; }
+
+  .admin-fin-card,
+  .admin-tile { padding: 18px; }
+  .admin-chart-card { padding: 18px 18px 14px; }
+}

@@ -1,6 +1,7 @@
 import { listActiveOffers } from "@/app/lib/admin/referrals";
 import ReferralEnableForm from "@/app/components/admin/ReferralEnableForm";
 import ReferralOffersTable from "@/app/components/admin/ReferralOffersTable";
+import "@/app/components/admin/meetings.css";
 
 export default async function ReferralsPage() {
   const rows = await listActiveOffers();

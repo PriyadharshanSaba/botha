@@ -134,36 +134,34 @@ export default function MeetingsAdminPanel(props: {
   }
 
   return (
-    <div style={{ display: "flex", flexDirection: "column", gap: 28 }}>
+    <div className="mtg-panel">
       {/* Google connection */}
-      <section>
+      <section className="mtg-card mtg-google">
         <h2 className="admin-h2">Google Calendar</h2>
-        <div className="admin-card">
-          {googleNotice === "connected" && <p className="admin-msg-ok">Connected.</p>}
-          {googleNotice === "error" && <p className="admin-msg-err">Connection failed — check server logs / env vars.</p>}
-          {google.connected ? (
-            <>
-              <p style={{ margin: "0 0 12px" }}>
-                Connected as <strong>{google.email}</strong>. New bookings sync to this calendar; busy events block slots.
-              </p>
-              <button className="admin-btn-danger" onClick={disconnectGoogle}>Disconnect</button>
-            </>
-          ) : (
-            <>
-              <p style={{ margin: "0 0 12px", color: "#6B6460" }}>
-                Not connected. Bookings still work from DB availability alone; connect to sync with your real calendar and avoid double-booking.
-              </p>
-              <button className="admin-btn" onClick={connectGoogle}>Connect Google Calendar</button>
-            </>
-          )}
-        </div>
+        {googleNotice === "connected" && <p className="admin-msg-ok">Connected.</p>}
+        {googleNotice === "error" && <p className="admin-msg-err">Connection failed — check server logs / env vars.</p>}
+        {google.connected ? (
+          <div className="mtg-google-row">
+            <p className="mtg-google-text">
+              Connected as <strong>{google.email}</strong>. New bookings sync to this calendar; busy events block slots.
+            </p>
+            <button className="admin-btn-danger" onClick={disconnectGoogle}>Disconnect</button>
+          </div>
+        ) : (
+          <div className="mtg-google-row">
+            <p className="mtg-google-text">
+              Not connected. Bookings still work from DB availability alone; connect to sync with your real calendar and avoid double-booking.
+            </p>
+            <button className="admin-btn" onClick={connectGoogle}>Connect Google Calendar</button>
+          </div>
+        )}
       </section>
 
       {/* Weekly hours */}
-      <section>
-        <h2 className="admin-h2">Weekly availability</h2>
-        <div className="admin-card">
-          <div className="admin-field" style={{ maxWidth: 220, marginBottom: 16 }}>
+      <section className="mtg-card mtg-split">
+        <div className="mtg-side">
+          <h2 className="admin-h2">Weekly availability</h2>
+          <div className="admin-field mtg-slot-field">
             <label className="admin-label" htmlFor="slot-len">Slot length (minutes)</label>
             <input
               id="slot-len"
@@ -175,36 +173,41 @@ export default function MeetingsAdminPanel(props: {
               onChange={(e) => setSlotMinutes(Number(e.target.value))}
             />
           </div>
+        </div>
 
-          {DAYS.map(({ key, label }) => (
-            <div key={key} style={{ marginBottom: 14, paddingBottom: 14, borderBottom: "1px solid #eee" }}>
-              <div style={{ display: "flex", alignItems: "center", gap: 12, marginBottom: 8 }}>
-                <strong style={{ width: 110 }}>{label}</strong>
-                <button type="button" className="admin-btn-outline" onClick={() => addWindow(key)}>+ Add window</button>
+        <div className="mtg-main">
+          <div className="mtg-days">
+            {DAYS.map(({ key, label }) => (
+              <div key={key} className={hours[key].length === 0 ? "mtg-day is-closed" : "mtg-day"}>
+                <strong className="mtg-day-name">{label}</strong>
+                {hours[key].length === 0 ? (
+                  <span className="mtg-closed">Closed</span>
+                ) : (
+                  <div className="mtg-windows">
+                    {hours[key].map((w, i) => (
+                      <div key={i} className="mtg-window">
+                        <input
+                          className="admin-input mtg-native"
+                          type="time"
+                          value={w.start}
+                          onChange={(e) => updateWindow(key, i, "start", e.target.value)}
+                        />
+                        <span>to</span>
+                        <input
+                          className="admin-input mtg-native"
+                          type="time"
+                          value={w.end}
+                          onChange={(e) => updateWindow(key, i, "end", e.target.value)}
+                        />
+                        <button type="button" className="admin-btn-danger" onClick={() => removeWindow(key, i)}>Remove</button>
+                      </div>
+                    ))}
+                  </div>
+                )}
+                <button type="button" className="admin-btn admin-btn-sm admin-btn-outline" onClick={() => addWindow(key)}>+ Add window</button>
               </div>
-              {hours[key].length === 0 && <span style={{ color: "#999", fontSize: 13 }}>Closed</span>}
-              {hours[key].map((w, i) => (
-                <div key={i} style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 6 }}>
-                  <input
-                    className="admin-input"
-                    style={{ width: 110 }}
-                    type="time"
-                    value={w.start}
-                    onChange={(e) => updateWindow(key, i, "start", e.target.value)}
-                  />
-                  <span>to</span>
-                  <input
-                    className="admin-input"
-                    style={{ width: 110 }}
-                    type="time"
-                    value={w.end}
-                    onChange={(e) => updateWindow(key, i, "end", e.target.value)}
-                  />
-                  <button type="button" className="admin-btn-danger" onClick={() => removeWindow(key, i)}>Remove</button>
-                </div>
-              ))}
-            </div>
-          ))}
+            ))}
+          </div>
 
           <div className="admin-btn-row">
             <button className="admin-btn" onClick={saveHours} disabled={savingHours}>
@@ -217,18 +220,18 @@ export default function MeetingsAdminPanel(props: {
       </section>
 
       {/* Blackouts */}
-      <section>
-        <h2 className="admin-h2">Blocked dates / times</h2>
-        <div className="admin-card">
-          <form onSubmit={addBlackout} className="admin-form" style={{ marginBottom: 16 }}>
+      <section className="mtg-card mtg-split">
+        <div className="mtg-side">
+          <h2 className="admin-h2">Blocked dates / times</h2>
+          <form onSubmit={addBlackout} className="admin-form">
             <div className="admin-field">
               <label className="admin-label" htmlFor="bo-start">From</label>
-              <input id="bo-start" className="admin-input" type="datetime-local" required
+              <input id="bo-start" className="admin-input mtg-native" type="datetime-local" required
                 value={bStart} onChange={(e) => setBStart(e.target.value)} />
             </div>
             <div className="admin-field">
               <label className="admin-label" htmlFor="bo-end">To</label>
-              <input id="bo-end" className="admin-input" type="datetime-local" required
+              <input id="bo-end" className="admin-input mtg-native" type="datetime-local" required
                 value={bEnd} onChange={(e) => setBEnd(e.target.value)} />
             </div>
             <div className="admin-field">
@@ -241,17 +244,19 @@ export default function MeetingsAdminPanel(props: {
             </div>
           </form>
           {bErr && <p className="admin-msg-err">{bErr}</p>}
+        </div>
 
+        <div className="mtg-main">
           <div className="admin-table-wrap">
             <table className="admin-table">
               <thead><tr><th>From</th><th>To</th><th>Reason</th><th></th></tr></thead>
               <tbody>
                 {blackouts.map((b) => (
                   <tr key={b.id}>
-                    <td>{fmtIST(b.startAt)}</td>
-                    <td>{fmtIST(b.endAt)}</td>
-                    <td>{b.reason || "—"}</td>
-                    <td className="right"><button className="admin-btn-danger" onClick={() => deleteBlackout(b.id)}>Remove</button></td>
+                    <td className="admin-td-title" data-label="From">{fmtIST(b.startAt)}</td>
+                    <td data-label="To">{fmtIST(b.endAt)}</td>
+                    <td data-label="Reason">{b.reason || "—"}</td>
+                    <td className="right mtg-td-action"><button className="admin-btn-danger" onClick={() => deleteBlackout(b.id)}>Remove</button></td>
                   </tr>
                 ))}
                 {blackouts.length === 0 && (
@@ -272,11 +277,11 @@ export default function MeetingsAdminPanel(props: {
             <tbody>
               {bookings.map((b) => (
                 <tr key={b.id}>
-                  <td>{fmtIST(b.startAt)}</td>
-                  <td>{b.name}</td>
-                  <td>{b.email}</td>
-                  <td>{b.note || "—"}</td>
-                  <td className="right">
+                  <td data-label="When (IST)">{fmtIST(b.startAt)}</td>
+                  <td className="admin-td-title" data-label="Name">{b.name}</td>
+                  <td data-label="Email">{b.email}</td>
+                  <td data-label="Note">{b.note || "—"}</td>
+                  <td className="right mtg-td-action">
                     <button className="admin-btn-danger" disabled={cancelling === b.id} onClick={() => cancelBooking(b.id)}>
                       {cancelling === b.id ? "Cancelling…" : "Cancel"}
                     </button>

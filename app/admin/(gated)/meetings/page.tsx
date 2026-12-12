@@ -1,6 +1,7 @@
 import { db } from "@/app/lib/db";
 import { googleConnectionStatus } from "@/app/lib/google/calendar";
 import MeetingsAdminPanel from "@/app/components/admin/MeetingsAdminPanel";
+import "@/app/components/admin/meetings.css";
 
 export default async function AdminMeetingsPage() {
   const [settings, blackouts, bookings, google] = await Promise.all([

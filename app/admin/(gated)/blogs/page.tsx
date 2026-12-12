@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { db } from "@/app/lib/db";
 import BlogRowActions from "./BlogRowActions";
+import "@/app/components/admin/blogs.css";
 
 function fmtDate(d: Date | null) {
   if (!d) return "—";
@@ -21,11 +22,11 @@ export default async function BlogsAdminPage() {
           <h1 className="admin-h1">Blogs</h1>
           <p className="admin-sub">{blogs.length} article{blogs.length === 1 ? "" : "s"}</p>
         </div>
-        <Link href="/admin/blogs/new" className="admin-btn-primary">+ New blog</Link>
+        <Link href="/admin/blogs/new" className="admin-btn">+ New blog</Link>
       </div>
 
       <div className="admin-table-wrap">
-        <table className="admin-table">
+        <table className="admin-table admin-blogs-table">
           <thead>
             <tr>
               <th>Status</th>
@@ -38,18 +39,20 @@ export default async function BlogsAdminPage() {
           </thead>
           <tbody>
             {blogs.length === 0 ? (
-              <tr><td colSpan={6} className="admin-empty">No blogs yet — click <strong>+ New blog</strong> to publish your first.</td></tr>
+              <tr><td colSpan={6} className="admin-table-empty"><span>No blogs yet — click <strong>+ New blog</strong> to publish your first.</span></td></tr>
             ) : (
               blogs.map((b) => (
                 <tr key={b.slug}>
-                  <td>
-                    <span className={`admin-pill admin-pill-${b.status}`}>{b.status}</span>
+                  <td data-label="Status">
+                    <span className={`admin-pill admin-blogs-status ${b.status === "published" ? "admin-pill-ok" : "admin-pill-warn"}`}>
+                      {b.status}
+                    </span>
                   </td>
-                  <td className="mono">{b.slug}</td>
-                  <td>{b.title}</td>
-                  <td>{b.dateLabel}</td>
-                  <td className="mono">{fmtDate(b.updatedAt)}</td>
-                  <td>
+                  <td data-label="Slug"><span className="mono">{b.slug}</span></td>
+                  <td data-label="Title" className="admin-td-title">{b.title}</td>
+                  <td data-label="Date" className="admin-blogs-date">{b.dateLabel}</td>
+                  <td data-label="Updated (IST)" className="admin-blogs-date"><span className="mono">{fmtDate(b.updatedAt)}</span></td>
+                  <td data-label="Actions" className="admin-blogs-actions-cell">
                     <BlogRowActions slug={b.slug} status={b.status} />
                   </td>
                 </tr>

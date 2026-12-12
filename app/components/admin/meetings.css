@@ -1,0 +1,181 @@
+/* Meetings: hours, blocked dates, bookings and Google Calendar sync. Loaded after admin.css.
+   The last two sections (native date/time inputs, table row actions) are also used by Referrals. */
+.mtg-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 32px;
+}
+.mtg-card {
+  overflow: hidden;
+  border: 1px solid var(--admin-line);
+  border-radius: 28px;
+  background: var(--white);
+}
+.mtg-card .admin-h2 { margin-bottom: 0; }
+
+/* ── Google Calendar ── */
+.mtg-google {
+  padding: 32px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.mtg-google .admin-msg-ok,
+.mtg-google .admin-msg-err { margin-top: 0; }
+.mtg-google-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px 32px;
+}
+.mtg-google-text {
+  min-width: 0;
+  max-width: 640px;
+  font-size: 15px;
+  line-height: 1.6;
+  color: var(--text-muted);
+  overflow-wrap: anywhere;
+}
+.mtg-google-text strong {
+  font-weight: 600;
+  color: var(--ink);
+}
+.mtg-google-row button { flex-shrink: 0; }
+
+/* ── Split cards: cream settings column, white list column (as on /meet) ── */
+.mtg-split {
+  display: grid;
+  grid-template-columns: minmax(0, 0.7fr) minmax(0, 1.5fr);
+}
+.mtg-side {
+  min-width: 0;
+  padding: 32px;
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+  background: var(--cream);
+}
+.mtg-side .admin-msg-err {
+  margin-top: 0;
+  background: var(--white);
+}
+.mtg-main {
+  min-width: 0;
+  padding: 32px 36px;
+}
+.mtg-main .admin-table { min-width: 0; }
+.mtg-slot-field { max-width: 220px; }
+
+/* ── Weekly hours ── */
+.mtg-days { margin-bottom: 24px; }
+.mtg-day {
+  padding: 14px 0;
+  display: grid;
+  grid-template-columns: 92px minmax(0, 1fr) auto;
+  align-items: start;
+  gap: 10px 16px;
+  border-bottom: 1px solid var(--admin-line);
+}
+.mtg-day:first-child { padding-top: 0; }
+.mtg-day-name,
+.mtg-closed {
+  min-height: 40px;
+  display: flex;
+  align-items: center;
+  font-size: 15px;
+}
+.mtg-day-name { font-weight: 600; }
+.mtg-closed { color: var(--text-muted); }
+.mtg-windows {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.mtg-window {
+  display: grid;
+  grid-template-columns: minmax(0, 140px) auto minmax(0, 140px) auto;
+  align-items: center;
+  justify-content: start;
+  gap: 8px;
+  font-size: 14px;
+  color: var(--text-muted);
+}
+.mtg-window .admin-input {
+  height: 44px;
+  padding: 0 10px;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ── Tablet ── */
+@media (max-width: 1100px) {
+  .mtg-split { grid-template-columns: minmax(0, 1fr); }
+  .mtg-side .admin-form { max-width: 480px; }
+}
+
+/* ── Phone ── */
+@media (max-width: 760px) {
+  .mtg-panel { gap: 24px; }
+  .mtg-card { border-radius: 20px; }
+  .mtg-google,
+  .mtg-side,
+  .mtg-main { padding: 22px 16px; }
+  .mtg-google-row {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .mtg-side .admin-form { max-width: none; }
+
+  .mtg-day { grid-template-columns: minmax(0, 1fr); }
+  .mtg-day > .admin-btn { justify-self: start; }
+  .mtg-day.is-closed {
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 0 12px;
+  }
+  .mtg-day.is-closed > .mtg-day-name,
+  .mtg-day.is-closed > .mtg-closed { min-height: 0; }
+  .mtg-day.is-closed > .admin-btn {
+    grid-column: 2;
+    grid-row: 1 / span 2;
+  }
+  .mtg-window { grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr) auto; }
+
+  /* Rows are already inside a card: flat cream tiles instead of bordered cards. */
+  .mtg-main .admin-table tbody tr {
+    padding: 10px 14px;
+    border: none;
+    border-radius: 14px;
+    background: var(--cream);
+  }
+}
+@media (max-width: 480px) {
+  .mtg-window { grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); }
+  .mtg-window .admin-btn-danger { justify-self: start; }
+  .mtg-main .admin-btn-row .admin-btn { flex: 1; }
+}
+/* Two time fields share the row at 320px: give the digits the picker icon's space. */
+@media (max-width: 380px) {
+  .mtg-window .mtg-native::-webkit-calendar-picker-indicator { display: none; }
+}
+
+/* ── Native date/time inputs ── iOS gives these a wide intrinsic size and centred text. */
+.admin-input.mtg-native {
+  -webkit-appearance: none;
+  appearance: none;
+  min-width: 0;
+  max-width: 100%;
+}
+.mtg-native::-webkit-date-and-time-value {
+  margin: 0;
+  text-align: left;
+}
+.mtg-native::-webkit-calendar-picker-indicator {
+  margin-inline-start: 0;
+  cursor: pointer;
+}
+
+/* ── Table row actions ── full-width button at the foot of each phone card. */
+@media (max-width: 760px) {
+  .mtg-td-action > button { flex: 1; }
+}

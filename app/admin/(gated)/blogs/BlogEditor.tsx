@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
+import "@/app/components/admin/blogs.css";
 
 export type EditorInitialValues = {
   mode: "new" | "edit";
@@ -197,27 +198,23 @@ export default function BlogEditor({ initial = EMPTY_INITIAL }: { initial?: Edit
 
   return (
     <div className="admin-editor">
-      <div className="admin-editor-header">
-        <div>
-          <h1 className="admin-h1">{isEdit ? "Edit blog" : "New blog"}</h1>
-          <p className="admin-sub">
-            {isEdit
-              ? <>Editing <strong className="mono">{initial.slug}</strong></>
-              : "Paste your HTML below. Title, slug, date, read-time, and teaser fill in automatically."}
-          </p>
-        </div>
-        <Link href="/admin/blogs" className="admin-btn-link">← Back to list</Link>
-      </div>
+      <Link href="/admin/blogs" className="admin-editor-back">← Back to list</Link>
+      <h1 className="admin-h1">{isEdit ? "Edit blog" : "New blog"}</h1>
+      <p className="admin-sub admin-editor-title-sub">
+        {isEdit
+          ? <>Editing <strong className="mono">{initial.slug}</strong></>
+          : "Paste your HTML below. Title, slug, date, read-time, and teaser fill in automatically."}
+      </p>
 
       {/* HTML PASTE — top */}
-      <section className="admin-editor-section">
+      <section className="admin-card admin-editor-section">
         <h2 className="admin-h2">1. Paste HTML</h2>
-        <p className="admin-sub">
-          The full file as exported. Anything inside <code>&lt;style&gt;</code> tags is pulled out and stored as this article&apos;s custom styles automatically.
+        <p className="admin-editor-lead">
+          The full file as exported. Anything inside <code>&lt;style&gt;</code>{" "}tags is pulled out and stored as this article&apos;s custom styles automatically.
         </p>
 
         <div className="admin-editor-body-grid">
-          <div>
+          <div className="admin-form admin-editor-source">
             <Field label="HTML">
               <textarea
                 value={rawHtml}
@@ -248,18 +245,16 @@ export default function BlogEditor({ initial = EMPTY_INITIAL }: { initial?: Edit
             </Field>
 
             {previewError && (
-              <div className="admin-editor-meta">
-                <p className="admin-editor-error">{previewError}</p>
-              </div>
+              <p className="admin-msg-err">{previewError}</p>
             )}
             {preview && (
               <div className="admin-editor-meta">
                 <p>Detected <strong>{preview.sections.length}</strong> section{preview.sections.length === 1 ? "" : "s"}.</p>
                 {preview.customCss && preview.customCss.length > 0 && (
-                  <p>Pulled <strong>{preview.customCss.length}</strong> chars of custom CSS from <code>&lt;style&gt;</code> blocks.</p>
+                  <p>Pulled <strong>{preview.customCss.length}</strong> chars of custom CSS from <code>&lt;style&gt;</code>{" "}blocks.</p>
                 )}
                 {preview.splitError && (
-                  <p className="admin-editor-error">Split error: {preview.splitError}</p>
+                  <p className="admin-msg-err">Split error: {preview.splitError}</p>
                 )}
               </div>
             )}
@@ -270,73 +265,81 @@ export default function BlogEditor({ initial = EMPTY_INITIAL }: { initial?: Edit
             {preview?.customCss && (
               <style dangerouslySetInnerHTML={{ __html: preview.customCss }} />
             )}
-            <div className="admin-editor-preview-tabs">
-              <span className="admin-editor-preview-label">
-                Live preview {previewing && <em className="admin-editor-spinner">…</em>}
-              </span>
+            <div className="admin-editor-preview-label">
+              Live preview {previewing && <em className="admin-editor-spinner">…</em>}
             </div>
-            <article className="blog-post-body admin-editor-preview-body">
-              {preview?.split ? (
-                <>
-                  <div dangerouslySetInnerHTML={{ __html: preview.split.preview }} />
-                  <div className="admin-editor-preview-divider">─── Paywall split point ───</div>
-                  <div dangerouslySetInnerHTML={{ __html: preview.split.gated }} />
-                </>
-              ) : preview ? (
-                <div dangerouslySetInnerHTML={{ __html: preview.sanitized }} />
+            <div className="admin-editor-preview-scroll">
+              {preview ? (
+                <article className="blog-post-body admin-editor-preview-body">
+                  {preview.split ? (
+                    <>
+                      <div dangerouslySetInnerHTML={{ __html: preview.split.preview }} />
+                      <div className="admin-editor-preview-divider">Paywall split point</div>
+                      <div dangerouslySetInnerHTML={{ __html: preview.split.gated }} />
+                    </>
+                  ) : (
+                    <div dangerouslySetInnerHTML={{ __html: preview.sanitized }} />
+                  )}
+                </article>
               ) : (
                 <p className="admin-editor-placeholder">Paste HTML to see live preview here.</p>
               )}
-            </article>
+            </div>
           </div>
         </div>
       </section>
 
       {/* METADATA — pre-filled, editable */}
-      <section className="admin-editor-section">
-        <h2 className="admin-h2">2. Article info <span className="admin-editor-auto-pill">auto-filled, edit if needed</span></h2>
+      <section className="admin-card admin-editor-section">
+        <h2 className="admin-h2 admin-editor-heading">
+          2. Article info <span className="admin-pill admin-pill-ok">Auto-filled, edit if needed</span>
+        </h2>
 
-        <div className="admin-editor-grid">
-          <Field label="Slug" hint="URL path. Lowercase, dashes only.">
-            <input
-              value={slug}
-              onChange={(e) => { setSlug(e.target.value); markTouched("slug"); }}
-              placeholder="auto-generated from title"
-              className="admin-input mono"
-              disabled={isEdit}
-            />
+        <div className="admin-form">
+          <div className="admin-editor-grid">
+            <Field label="Slug" hint="URL path. Lowercase, dashes only.">
+              <input
+                value={slug}
+                onChange={(e) => { setSlug(e.target.value); markTouched("slug"); }}
+                placeholder="auto-generated from title"
+                className="admin-input mono"
+                disabled={isEdit}
+              />
+            </Field>
+            <Field label="Date label" hint="Shown on the article card">
+              <input value={dateLabel} onChange={(e) => { setDateLabel(e.target.value); markTouched("dateLabel"); }} className="admin-input" />
+            </Field>
+            <Field label="Read time">
+              <input value={readTime} onChange={(e) => { setReadTime(e.target.value); markTouched("readTime"); }} className="admin-input" />
+            </Field>
+            <Field label="Kicker" hint="Category line above title on the card">
+              <input value={kicker} onChange={(e) => { setKicker(e.target.value); markTouched("kicker"); }} className="admin-input" />
+            </Field>
+          </div>
+
+          <Field label="Title">
+            <input value={title} onChange={(e) => { setTitle(e.target.value); markTouched("title"); }} className="admin-input" />
           </Field>
-          <Field label="Date label" hint="Shown on the article card">
-            <input value={dateLabel} onChange={(e) => { setDateLabel(e.target.value); markTouched("dateLabel"); }} className="admin-input" />
-          </Field>
-          <Field label="Read time">
-            <input value={readTime} onChange={(e) => { setReadTime(e.target.value); markTouched("readTime"); }} className="admin-input" />
-          </Field>
-          <Field label="Kicker" hint="Category line above title on the card">
-            <input value={kicker} onChange={(e) => { setKicker(e.target.value); markTouched("kicker"); }} className="admin-input" />
+
+          <Field label="Teaser (deck)" hint="1-2 sentences shown on the listing card">
+            <textarea value={deck} onChange={(e) => { setDeck(e.target.value); markTouched("deck"); }} className="admin-textarea" rows={3} maxLength={600} />
           </Field>
         </div>
-
-        <Field label="Title">
-          <input value={title} onChange={(e) => { setTitle(e.target.value); markTouched("title"); }} className="admin-input admin-input-wide" />
-        </Field>
-
-        <Field label="Teaser (deck)" hint="1-2 sentences shown on the listing card">
-          <textarea value={deck} onChange={(e) => { setDeck(e.target.value); markTouched("deck"); }} className="admin-textarea" rows={3} maxLength={600} />
-        </Field>
       </section>
 
       {/* ACTIONS */}
       <div className="admin-editor-actions">
-        {saveError && <p className="admin-editor-error">Save failed: {saveError}</p>}
-        <Link href="/admin/blogs" className="admin-btn-link">Cancel</Link>
-        <button
-          onClick={save}
-          disabled={!canSave || saving}
-          className="admin-btn-primary"
-        >
-          {saving ? "Saving…" : isEdit ? "Save changes (stays draft)" : "Save as draft"}
-        </button>
+        {saveError && <p className="admin-msg-err">Save failed: {saveError}</p>}
+        <div className="admin-editor-buttons">
+          <Link href="/admin/blogs" className="admin-btn admin-btn-outline">Cancel</Link>
+          <button
+            onClick={save}
+            disabled={!canSave || saving}
+            className="admin-btn"
+          >
+            {saving ? "Saving…" : isEdit ? "Save changes (stays draft)" : "Save as draft"}
+          </button>
+        </div>
       </div>
     </div>
   );

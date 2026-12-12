@@ -4,6 +4,7 @@ import MonthlyFinanceTiles from "@/app/components/admin/MonthlyFinanceTiles";
 import { isZohoConfigured } from "@/app/lib/admin/zoho-sync";
 import DailyBarChart from "@/app/components/admin/DailyBarChart";
 import { PLANS } from "@/app/lib/plans";
+import "@/app/components/admin/dashboard.css";
 
 function rupees(paise: number) {
   return (paise / 100).toLocaleString("en-IN", { maximumFractionDigits: 0 });
@@ -51,7 +52,7 @@ export default async function AdminDashboardPage() {
         )}
       </section>
 
-      <section className="admin-charts" style={{ marginTop: 32 }}>
+      <section className="admin-charts">
         <DailyBarChart
           points={stats.paidSubsLast10Days}
           label="New paying subscribers"

@@ -3,6 +3,8 @@ import { redirect } from "next/navigation";
 import { db } from "@/app/lib/db";
 import { isAdminEmail } from "@/app/lib/admin";
 import AdminNav from "@/app/components/admin/AdminNav";
+import { inter } from "@/app/fonts";
+import "@/app/components/ui/ui.css";
 import "@/app/components/admin/admin.css";
 
 export default async function AdminLayout({
@@ -23,7 +25,7 @@ export default async function AdminLayout({
   }
 
   return (
-    <div className="admin-shell">
+    <div className={`ui-page admin-shell ${inter.className}`}>
       <AdminNav email={user.email} />
       <div className="admin-page">{children}</div>
     </div>

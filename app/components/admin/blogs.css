@@ -1,0 +1,228 @@
+/* Blogs: article list and the editor. Loaded after admin.css. */
+
+/* ── List ── */
+.admin-blogs-header {
+  margin-bottom: 28px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+}
+.admin-blogs-header .admin-sub { margin-bottom: 0; }
+
+.admin-table.admin-blogs-table { min-width: 960px; }
+.admin-blogs-table td.admin-td-title { font-weight: 600; }
+.admin-blogs-date { white-space: nowrap; }
+.admin-blogs-status { text-transform: capitalize; }
+
+.admin-blogs-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+@media (max-width: 760px) {
+  .admin-table.admin-blogs-table { min-width: 0; }
+  /* The buttons name themselves and need the full card width. */
+  .admin-table.admin-blogs-table td.admin-blogs-actions-cell { padding: 10px 0 6px; }
+  .admin-table.admin-blogs-table td.admin-blogs-actions-cell::before { content: none; }
+  .admin-blogs-actions { width: 100%; }
+  .admin-blogs-actions .admin-btn,
+  .admin-blogs-actions .admin-btn-danger {
+    flex: 1 1 auto;
+    min-height: 44px;
+    padding: 0 10px;
+  }
+}
+
+/* ── Editor ── */
+.admin-editor-back {
+  min-height: 40px;
+  margin-bottom: 8px;
+  display: inline-flex;
+  align-items: center;
+  border-radius: 8px;
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--gold-text);
+}
+.admin-editor-back:hover {
+  color: var(--ink);
+  text-decoration: underline;
+}
+.admin-editor-back:focus-visible {
+  outline: 2px solid var(--gold-text);
+  outline-offset: 2px;
+}
+.admin-editor-title-sub { overflow-wrap: anywhere; }
+
+.admin-card.admin-editor-section {
+  max-width: none;
+  margin-bottom: 24px;
+}
+.admin-editor-heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+}
+.admin-editor-heading .admin-pill { letter-spacing: 0; }
+.admin-editor-lead {
+  max-width: 720px;
+  margin: -8px 0 24px;
+  font-size: 15px;
+  line-height: 1.55;
+  color: var(--text-muted);
+}
+
+.admin-editor-body-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+  gap: 28px;
+}
+.admin-editor-source .admin-textarea {
+  height: 480px;
+  min-height: 240px;
+}
+.admin-editor-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px 16px;
+}
+/* Keeps inputs level when only one of two neighbours has a hint. */
+.admin-editor-grid .admin-input { margin-top: auto; }
+
+/* Keeps a focused field clear of the sticky nav and action bar. */
+.admin-editor .admin-input,
+.admin-editor .admin-textarea { scroll-margin: 88px 0 104px; }
+
+.admin-editor .admin-msg-err { margin-top: 0; }
+.admin-editor-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--text-muted);
+}
+
+/* Live preview. Size containment makes the pane take the form column's height
+   and scroll inside it; layout and paint containment stop article CSS from
+   positioning anything outside the pane. */
+.admin-editor-preview {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  contain: size layout paint;
+  border: 1px solid var(--admin-line);
+  border-radius: 18px;
+  background: var(--white);
+}
+.admin-editor-preview-label {
+  flex-shrink: 0;
+  padding: 12px 18px;
+  border-bottom: 1px solid var(--admin-line);
+  background: var(--cream);
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--slate);
+}
+.admin-editor-spinner {
+  font-style: normal;
+  color: var(--text-muted);
+}
+.admin-editor-preview-scroll {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+}
+.admin-editor-placeholder {
+  padding: 20px 18px;
+  font-size: 15px;
+  line-height: 1.55;
+  color: var(--text-muted);
+}
+/* The article keeps its own look from guide-article.css; only the page-sized
+   padding and oversized media are fitted to the pane. */
+.admin-editor-preview .admin-editor-preview-body {
+  padding: 28px 24px 40px;
+  overflow-wrap: break-word;
+}
+.admin-editor-preview-body img,
+.admin-editor-preview-body svg,
+.admin-editor-preview-body video { max-width: 100%; }
+.admin-editor-preview-body img,
+.admin-editor-preview-body video { height: auto; }
+.admin-editor-preview-divider {
+  margin: 28px 0;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.4;
+  text-align: center;
+  color: var(--admin-warn);
+}
+.admin-editor-preview-divider::before,
+.admin-editor-preview-divider::after {
+  content: "";
+  flex: 1;
+  border-top: 1.5px dashed currentColor;
+}
+
+/* Save bar: stays in view while the long form scrolls. */
+.admin-editor-actions {
+  position: sticky;
+  bottom: 0;
+  z-index: 10;
+  padding: 14px 0 calc(14px + env(safe-area-inset-bottom));
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  border-top: 1px solid var(--admin-line);
+  background: var(--white);
+}
+.admin-editor-actions .admin-msg-err {
+  max-height: 30dvh;
+  overflow-y: auto;
+}
+.admin-editor-buttons {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+}
+
+@media (max-width: 960px) {
+  .admin-editor-body-grid { grid-template-columns: minmax(0, 1fr); }
+  .admin-editor-preview { contain: layout paint; }
+  .admin-editor-preview-scroll { max-height: 70dvh; }
+}
+
+@media (max-width: 760px) {
+  .admin-editor-grid { grid-template-columns: minmax(0, 1fr); }
+  .admin-editor-source .admin-textarea { height: clamp(260px, 50dvh, 420px); }
+  /* 16px keeps iOS from zooming on focus. */
+  .admin-editor .admin-input.mono,
+  .admin-editor .admin-textarea.mono { font-size: 16px; }
+
+  /* Preview runs to the card's edges (18px card padding). */
+  .admin-editor-preview {
+    margin: 0 -18px;
+    border-width: 1px 0;
+    border-radius: 0;
+  }
+  .admin-editor-preview .admin-editor-preview-body { padding: 24px 18px 32px; }
+
+  .admin-editor-actions {
+    margin: 0 -16px;
+    padding: 12px 16px calc(12px + env(safe-area-inset-bottom));
+  }
+  .admin-editor-buttons .admin-btn {
+    padding: 0 14px;
+    font-size: 14px;
+  }
+  .admin-editor-buttons .admin-btn:last-child { flex: 1; }
+}

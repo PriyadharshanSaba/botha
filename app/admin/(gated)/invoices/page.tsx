@@ -1,6 +1,7 @@
 import { listInvoices } from "@/app/lib/admin/invoices";
 import ManualInvoiceForm from "@/app/components/admin/ManualInvoiceForm";
 import InvoicePaidToggle from "@/app/components/admin/InvoicePaidToggle";
+import "@/app/components/admin/invoices.css";
 
 function rupees(paise: number) {
   return (paise / 100).toLocaleString("en-IN", {
@@ -32,7 +33,7 @@ export default async function InvoicesPage() {
 
       <h2 className="admin-h2">Recent invoices</h2>
       <div className="admin-table-wrap">
-        <table className="admin-table">
+        <table className="admin-table admin-invoice-table">
           <thead>
             <tr>
               <th>Number</th>
@@ -48,12 +49,18 @@ export default async function InvoicesPage() {
           <tbody>
             {rows.map((r) => (
               <tr key={r.id}>
-                <td className="mono">{r.invoiceNumber ?? "—"}</td>
-                <td>{fmtDate(r.invoiceDate)}</td>
-                <td>{r.buyerName}</td>
-                <td className="mono">{r.buyerGstin ?? <span className="muted">—</span>}</td>
-                <td>{r.buyerType === "manual" ? "CFO & services" : "Course"}</td>
-                <td>
+                <td data-label="Number">
+                  <span className="mono admin-invoice-nowrap">{r.invoiceNumber ?? "—"}</span>
+                </td>
+                <td data-label="Date (IST)">
+                  <span className="admin-invoice-nowrap">{fmtDate(r.invoiceDate)}</span>
+                </td>
+                <td className="admin-td-title">{r.buyerName}</td>
+                <td data-label="GSTIN">
+                  {r.buyerGstin ? <span className="mono">{r.buyerGstin}</span> : <span className="muted">—</span>}
+                </td>
+                <td data-label="Track">{r.buyerType === "manual" ? "CFO & services" : "Course"}</td>
+                <td data-label="Paid">
                   {r.status === "issued" || r.status === "paid" ? (
                     <InvoicePaidToggle
                       invoiceId={r.id}
@@ -61,17 +68,19 @@ export default async function InvoicesPage() {
                       paid={r.status === "paid"}
                     />
                   ) : (
-                    r.status
+                    <span className="admin-pill admin-invoice-status">{r.status}</span>
                   )}
                 </td>
-                <td className="right mono">{rupees(r.totalPaise)}</td>
-                <td>
+                <td className="right" data-label="Total">
+                  <span className="mono">{rupees(r.totalPaise)}</span>
+                </td>
+                <td data-label="PDF">
                   {r.hasPdf ? (
                     <a
                       href={`/api/admin/invoices/${r.id}/pdf`}
                       target="_blank"
                       rel="noreferrer"
-                      className="admin-table-link"
+                      className="admin-table-link admin-invoice-link"
                       aria-label={`Download PDF for ${r.invoiceNumber ?? r.id}`}
                     >
                       Download
