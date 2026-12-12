@@ -1,4 +1,4 @@
-import { sql } from "drizzle-orm";
+import { and, eq, inArray, sql } from "drizzle-orm";
 import { db as drizzle } from "@/app/lib/db/connection";
 import { monthlyExpenses } from "@/app/lib/db/schema";
 import {
@@ -7,6 +7,7 @@ import {
   type MonthFinance,
   type MonthIncomeRow,
   type MonthExpenseRow,
+  type ExpenseSource,
 } from "./finance-months";
 
 export const FINANCE_MONTHS = 6;
@@ -38,13 +39,19 @@ export async function getMonthlyFinance(now: Date = new Date()): Promise<MonthFi
   ).map((r) => ({ month: r.month, invoicedPaise: Number(r.invoiced), unpaidPaise: Number(r.unpaid) }));
 
   const expenseRows = await drizzle
-    .select({ month: monthlyExpenses.month, amountPaise: monthlyExpenses.amountPaise, note: monthlyExpenses.note })
+    .select({
+      month: monthlyExpenses.month,
+      amountPaise: monthlyExpenses.amountPaise,
+      note: monthlyExpenses.note,
+      source: monthlyExpenses.source,
+    })
     .from(monthlyExpenses)
     .where(sql`${monthlyExpenses.month} BETWEEN ${first} AND ${last}`);
   const expenses: MonthExpenseRow[] = expenseRows.map((r) => ({
     month: r.month,
     amountPaise: Number(r.amountPaise),
     note: r.note,
+    source: r.source,
   }));
 
   return buildMonthlyFinance(months, income, expenses);
@@ -56,13 +63,25 @@ export async function upsertMonthlyExpense(input: {
   amountPaise: number;
   note: string | null;
   updatedBy: string;
+  source?: ExpenseSource;
 }): Promise<void> {
   const now = new Date();
+  const source = input.source ?? "manual";
   await drizzle
     .insert(monthlyExpenses)
-    .values({ ...input, updatedAt: now })
+    .values({ ...input, source, updatedAt: now })
     .onConflictDoUpdate({
       target: monthlyExpenses.month,
-      set: { amountPaise: input.amountPaise, note: input.note, updatedBy: input.updatedBy, updatedAt: now },
+      set: { amountPaise: input.amountPaise, note: input.note, source, updatedBy: input.updatedBy, updatedAt: now },
     });
+}
+
+/** Remove Zoho-sourced months (in `months`) that Zoho no longer has records for. */
+export async function deleteZohoExpenseMonths(months: string[]): Promise<number> {
+  if (months.length === 0) return 0;
+  const removed = await drizzle
+    .delete(monthlyExpenses)
+    .where(and(inArray(monthlyExpenses.month, months), eq(monthlyExpenses.source, "zoho")))
+    .returning({ month: monthlyExpenses.month });
+  return removed.length;
 }

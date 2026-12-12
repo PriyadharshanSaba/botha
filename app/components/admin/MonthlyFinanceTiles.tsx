@@ -2,6 +2,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { monthLabel, type MonthFinance } from "@/app/lib/admin/finance-months";
+import ZohoSyncButton from "./ZohoSyncButton";
 
 function rupees(paise: number) {
   const sign = paise < 0 ? "−" : "";
@@ -75,7 +76,13 @@ function ExpenseEditor({ m, onDone }: { m: MonthFinance; onDone: () => void }) {
   );
 }
 
-export default function MonthlyFinanceTiles({ months }: { months: MonthFinance[] }) {
+export default function MonthlyFinanceTiles({
+  months,
+  zohoConnected,
+}: {
+  months: MonthFinance[];
+  zohoConnected: boolean;
+}) {
   const [editing, setEditing] = useState<string | null>(null);
   const totals = months.reduce(
     (t, m) => ({ income: t.income + m.incomePaise, expense: t.expense + m.expensePaise }),
@@ -89,8 +96,9 @@ export default function MonthlyFinanceTiles({ months }: { months: MonthFinance[]
         <div>
           <h2 id="admin-fin-title" className="admin-h2">Income vs expenses</h2>
           <p className="admin-fin-sub">
-            Last {months.length} months · income = invoiced value excl. GST · expenses entered manually
+            Last {months.length} months · income = invoiced value excl. GST · expenses from Zoho Books or entered manually
           </p>
+          <ZohoSyncButton connected={zohoConnected} />
         </div>
         <div className={`admin-fin-total ${totalNet >= 0 ? "is-up" : "is-down"}`}>
           <span className="admin-fin-total-label">{months.length}-month net</span>
@@ -103,7 +111,14 @@ export default function MonthlyFinanceTiles({ months }: { months: MonthFinance[]
           const status = !m.expenseRecorded ? "pending" : m.netPaise >= 0 ? "up" : "down";
           return (
             <article key={m.month} className={`admin-fin-card is-${status}`}>
-              <header className="admin-fin-month">{monthLabel(m.month)}</header>
+              <header className="admin-fin-month">
+                {monthLabel(m.month)}
+                {m.expenseSource && (
+                  <span className={`admin-fin-source is-${m.expenseSource}`}>
+                    {m.expenseSource === "zoho" ? "Zoho" : "Manual"}
+                  </span>
+                )}
+              </header>
               <dl className="admin-fin-rows">
                 <div>
                   <dt>Income</dt>

@@ -1,6 +1,7 @@
 import { getDashboardStats } from "@/app/lib/admin/stats";
 import { getMonthlyFinance } from "@/app/lib/admin/finance";
 import MonthlyFinanceTiles from "@/app/components/admin/MonthlyFinanceTiles";
+import { isZohoConfigured } from "@/app/lib/admin/zoho-sync";
 import DailyBarChart from "@/app/components/admin/DailyBarChart";
 import { PLANS } from "@/app/lib/plans";
 
@@ -21,7 +22,7 @@ export default async function AdminDashboardPage() {
       <h1 className="admin-h1">Dashboard</h1>
       <p className="admin-sub">Live metrics, excluding test emails.</p>
 
-      <MonthlyFinanceTiles months={finance} />
+      <MonthlyFinanceTiles months={finance} zohoConnected={isZohoConfigured()} />
 
       <section className="admin-metrics">
         <div className="admin-tile">

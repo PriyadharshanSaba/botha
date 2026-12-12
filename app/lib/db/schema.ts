@@ -108,6 +108,7 @@ export const monthlyExpenses = pgTable("monthly_expenses", {
   month:       text("month").primaryKey(),
   amountPaise: bigint("amount_paise", { mode: "number" }).notNull(),
   note:        text("note"),
+  source:      text("source").$type<"manual" | "zoho">().notNull().default("manual"),
   updatedAt:   timestamp("updated_at").defaultNow().notNull(),
   updatedBy:   text("updated_by"),
 });

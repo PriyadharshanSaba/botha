@@ -27,14 +27,14 @@ test("buildMonthlyFinance fills gaps with zero and computes net", () => {
     ["2026-10", "2026-11", "2026-12"],
     [{ month: "2026-11", invoicedPaise: 500_00, unpaidPaise: 200_00 }],
     [
-      { month: "2026-11", amountPaise: 300_00, note: "rent" },
-      { month: "2026-12", amountPaise: 100_00, note: null },
+      { month: "2026-11", amountPaise: 300_00, note: "rent", source: "manual" },
+      { month: "2026-12", amountPaise: 100_00, note: null, source: "zoho" },
     ]
   );
   assert.deepEqual(out, [
-    { month: "2026-10", incomePaise: 0, unpaidPaise: 0, expensePaise: 0, expenseNote: null, expenseRecorded: false, netPaise: 0 },
-    { month: "2026-11", incomePaise: 500_00, unpaidPaise: 200_00, expensePaise: 300_00, expenseNote: "rent", expenseRecorded: true, netPaise: 200_00 },
-    { month: "2026-12", incomePaise: 0, unpaidPaise: 0, expensePaise: 100_00, expenseNote: null, expenseRecorded: true, netPaise: -100_00 },
+    { month: "2026-10", incomePaise: 0, unpaidPaise: 0, expensePaise: 0, expenseNote: null, expenseRecorded: false, expenseSource: null, netPaise: 0 },
+    { month: "2026-11", incomePaise: 500_00, unpaidPaise: 200_00, expensePaise: 300_00, expenseNote: "rent", expenseRecorded: true, expenseSource: "manual", netPaise: 200_00 },
+    { month: "2026-12", incomePaise: 0, unpaidPaise: 0, expensePaise: 100_00, expenseNote: null, expenseRecorded: true, expenseSource: "zoho", netPaise: -100_00 },
   ]);
 });
 

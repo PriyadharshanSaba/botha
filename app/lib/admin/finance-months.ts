@@ -15,7 +15,9 @@ export type MonthIncomeRow = {
   unpaidPaise: number;     // taxable value of invoices still marked unpaid
 };
 
-export type MonthExpenseRow = { month: string; amountPaise: number; note: string | null };
+export type ExpenseSource = "manual" | "zoho";
+
+export type MonthExpenseRow = { month: string; amountPaise: number; note: string | null; source: ExpenseSource };
 
 export type MonthFinance = {
   month: string;
@@ -24,6 +26,7 @@ export type MonthFinance = {
   expensePaise: number;
   expenseNote: string | null;
   expenseRecorded: boolean;
+  expenseSource: ExpenseSource | null;
   netPaise: number;
 };
 
@@ -74,6 +77,7 @@ export function buildMonthlyFinance(
       expensePaise,
       expenseNote: exp?.note ?? null,
       expenseRecorded: exp !== undefined,
+      expenseSource: exp?.source ?? null,
       netPaise: incomePaise - expensePaise,
     };
   });

@@ -942,6 +942,34 @@
 .admin-fin-editor-actions { display: flex; gap: 6px; }
 .admin-fin-editor-actions .admin-btn { height: 32px; padding: 0 12px; font-size: 12px; }
 .admin-fin-error { margin: 0; font-size: 12px; color: #b91c1c; }
+.admin-fin-month {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 6px;
+}
+.admin-fin-source {
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  padding: 2px 6px;
+  border-radius: 999px;
+  background: var(--cream);
+  color: #64748b;
+}
+.admin-fin-source.is-zoho { background: #e0f2fe; color: #0369a1; }
+.admin-zoho {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-top: 10px;
+}
+.admin-zoho-btn { height: 32px; padding: 0 14px; font-size: 12px; }
+.admin-zoho-status { display: inline-block; margin-top: 10px; font-size: 12px; color: #64748b; }
+.admin-zoho .admin-zoho-status { margin-top: 0; }
+.admin-zoho-status.is-error { color: #b91c1c; }
 @media (max-width: 1100px) {
   .admin-fin-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
