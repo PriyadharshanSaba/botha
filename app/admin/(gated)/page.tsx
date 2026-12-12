@@ -6,10 +6,6 @@ import DailyBarChart from "@/app/components/admin/DailyBarChart";
 import { PLANS } from "@/app/lib/plans";
 import "@/app/components/admin/dashboard.css";
 
-function rupees(paise: number) {
-  return (paise / 100).toLocaleString("en-IN", { maximumFractionDigits: 0 });
-}
-
 function planName(id: string) {
   const p = PLANS.find((p) => p.id === id);
   return p?.name ?? id;
@@ -24,17 +20,6 @@ export default async function AdminDashboardPage() {
       <p className="admin-sub">Live metrics, excluding test emails.</p>
 
       <MonthlyFinanceTiles months={finance} zohoConnected={isZohoConfigured()} />
-
-      <section className="admin-metrics">
-        <div className="admin-tile">
-          <div className="admin-tile-label">Total subscribers</div>
-          <div className="admin-tile-value">{stats.subscriberCount}</div>
-        </div>
-        <div className="admin-tile">
-          <div className="admin-tile-label">Money collected</div>
-          <div className="admin-tile-value">₹{rupees(stats.moneyCollectedPaise)}</div>
-        </div>
-      </section>
 
       <section>
         <h2 className="admin-h2">Active plans</h2>
