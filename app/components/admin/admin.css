@@ -829,41 +829,62 @@
 
 /* ── Income vs expenses tiles ────────────────────────────────── */
 .admin-fin {
+  --fin-up: #15803d;
+  --fin-down: #b91c1c;
+  --fin-warn: #b45309;
+  --fin-muted: #64748b;
+  --fin-line: #ece8de;
   margin-bottom: 32px;
-  padding: 20px;
+  padding: 22px;
   border: 1px solid #f0ede6;
   border-radius: 16px;
   background: linear-gradient(180deg, #fffdf7 0%, #fff 100%);
+  font-variant-numeric: tabular-nums;
 }
 .admin-fin-head {
   display: flex;
   justify-content: space-between;
   align-items: flex-start;
-  gap: 16px;
+  gap: 20px 32px;
   flex-wrap: wrap;
-  margin-bottom: 16px;
+  margin-bottom: 18px;
 }
-.admin-fin-head .admin-h2 { margin: 0 0 4px; }
-.admin-fin-sub { margin: 0; font-size: 12px; color: #64748b; }
-.admin-fin-total {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-end;
+.admin-fin-intro .admin-h2 { margin: 0 0 4px; }
+.admin-fin-sub { margin: 0; font-size: 12px; color: var(--fin-muted); }
+
+/* Header summary: Income · Expenses · Net */
+.admin-fin-summary {
+  display: grid;
+  grid-template-columns: repeat(3, auto);
+  column-gap: 28px;
+  row-gap: 4px;
+  margin: 0;
+  text-align: right;
 }
-.admin-fin-total-label {
-  font-size: 11px;
+.admin-fin-summary > div { display: flex; flex-direction: column; gap: 2px; }
+.admin-fin-summary dt {
+  font-size: 10px;
   font-weight: 600;
-  letter-spacing: 0.14em;
+  letter-spacing: 0.12em;
   text-transform: uppercase;
   color: var(--gold);
 }
-.admin-fin-total-value {
-  font-family: 'Playfair Display', serif;
-  font-size: 26px;
+.admin-fin-summary dd {
+  margin: 0;
+  font-size: 20px;
   font-weight: 700;
+  color: var(--ink);
 }
-.admin-fin-total.is-up .admin-fin-total-value { color: #15803d; }
-.admin-fin-total.is-down .admin-fin-total-value { color: #b91c1c; }
+.admin-fin-summary .is-up dd { color: var(--fin-up); }
+.admin-fin-summary .is-down dd { color: var(--fin-down); }
+.admin-fin-summary-hint {
+  grid-column: 1 / -1;
+  margin: 0;
+  font-size: 11px;
+  color: var(--fin-muted);
+}
+
+/* Month cards */
 .admin-fin-grid {
   display: grid;
   grid-template-columns: repeat(6, minmax(0, 1fr));
@@ -872,93 +893,132 @@
 .admin-fin-card {
   display: flex;
   flex-direction: column;
-  gap: 10px;
-  padding: 14px;
+  gap: 12px;
+  padding: 14px 14px 12px;
   border-radius: 12px;
   background: #fff;
   border: 1px solid #f0ede6;
-  border-top: 3px solid #cbd5e1;
+  box-shadow: inset 0 3px 0 #e2e8f0;
 }
-.admin-fin-card.is-up { border-top-color: #16a34a; }
-.admin-fin-card.is-down { border-top-color: #dc2626; }
+.admin-fin-card.is-up { box-shadow: inset 0 3px 0 #16a34a; }
+.admin-fin-card.is-down { box-shadow: inset 0 3px 0 #dc2626; }
 .admin-fin-month {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 6px;
+  min-height: 20px;
   font-size: 13px;
   font-weight: 700;
   color: var(--ink);
 }
-.admin-fin-rows { margin: 0; display: flex; flex-direction: column; gap: 4px; }
+.admin-fin-source {
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  padding: 2px 6px;
+  border-radius: 999px;
+  background: var(--cream);
+  color: var(--fin-muted);
+}
+.admin-fin-source.is-zoho { background: #e0f2fe; color: #0369a1; }
+
+.admin-fin-rows { margin: 0; display: flex; flex-direction: column; gap: 6px; }
 .admin-fin-rows > div {
   display: flex;
   justify-content: space-between;
+  align-items: center;
   gap: 8px;
+  min-height: 22px;
   font-size: 12px;
 }
-.admin-fin-rows dt { color: #64748b; }
-.admin-fin-rows dd {
-  margin: 0;
-  font-family: ui-monospace, "SF Mono", Menlo, monospace;
-  color: var(--ink);
+.admin-fin-rows dt { color: var(--fin-muted); }
+.admin-fin-rows dd { margin: 0; font-weight: 600; color: var(--ink); }
+.admin-fin-unpaid { margin-top: -4px; }
+.admin-fin-unpaid dt, .admin-fin-unpaid dd { color: var(--fin-warn); font-size: 11px; font-weight: 500; }
+
+.admin-fin-add {
+  height: 22px;
+  padding: 0 9px;
+  border: 1px dashed #cbd5e1;
+  border-radius: 999px;
+  background: transparent;
+  font-size: 11px;
+  font-weight: 600;
+  color: #475569;
+  cursor: pointer;
+  transition: border-color 0.15s, color 0.15s, background 0.15s;
 }
-.admin-fin-unpaid dt, .admin-fin-unpaid dd { color: #b45309; font-size: 11px; }
-.admin-fin-missing { color: #94a3b8; font-style: italic; font-family: inherit; }
+.admin-fin-add:hover { border-color: var(--gold); color: var(--ink); background: var(--cream); }
+.admin-fin-value-btn {
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  font-weight: 600;
+  color: var(--ink);
+  cursor: pointer;
+  border-bottom: 1px dotted #cbd5e1;
+}
+.admin-fin-value-btn:hover { border-bottom-color: var(--ink); }
+.admin-fin-add:focus-visible,
+.admin-fin-value-btn:focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: 2px;
+}
+
+/* Net footer */
 .admin-fin-net {
+  margin-top: auto;
+  padding-top: 10px;
+  border-top: 1px solid var(--fin-line);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.admin-fin-net-row {
   display: flex;
   justify-content: space-between;
   align-items: baseline;
   gap: 6px;
-  padding-top: 8px;
-  border-top: 1px dashed #e2e0d8;
 }
 .admin-fin-badge {
   font-size: 10px;
   font-weight: 700;
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: #64748b;
 }
-.admin-fin-card.is-up .admin-fin-badge { color: #15803d; }
-.admin-fin-card.is-down .admin-fin-badge { color: #b91c1c; }
-.admin-fin-net-value {
-  font-family: 'Playfair Display', serif;
-  font-size: 18px;
-  font-weight: 700;
-  color: var(--ink);
+.admin-fin-net-value { font-size: 17px; font-weight: 700; }
+.admin-fin-card.is-up .admin-fin-badge,
+.admin-fin-card.is-up .admin-fin-net-value { color: var(--fin-up); }
+.admin-fin-card.is-down .admin-fin-badge,
+.admin-fin-card.is-down .admin-fin-net-value { color: var(--fin-down); }
+.admin-fin-net-pending { font-size: 11px; color: #94a3b8; line-height: 1.4; }
+
+.admin-fin-bar {
+  height: 4px;
+  border-radius: 999px;
+  background: #dcfce7;
+  overflow: hidden;
 }
-.admin-fin-card.is-up .admin-fin-net-value { color: #15803d; }
-.admin-fin-card.is-down .admin-fin-net-value { color: #b91c1c; }
-.admin-fin-edit {
-  align-self: flex-start;
-  padding: 0;
-  border: 0;
-  background: none;
-  font-size: 12px;
-  color: #475569;
-  text-decoration: underline;
-  cursor: pointer;
+.admin-fin-bar-fill {
+  height: 100%;
+  border-radius: inherit;
+  background: #86efac;
 }
-.admin-fin-edit:hover { color: var(--ink); }
+.admin-fin-card.is-up .admin-fin-bar-fill { background: #4ade80; }
+.admin-fin-bar-fill.is-over { background: #f87171; }
+.admin-fin-card.is-down .admin-fin-bar { background: #fee2e2; }
+
+/* Inline expense editor */
 .admin-fin-editor { display: flex; flex-direction: column; gap: 6px; }
 .admin-fin-editor .admin-input { height: 34px; font-size: 13px; }
 .admin-fin-editor-actions { display: flex; gap: 6px; }
-.admin-fin-editor-actions .admin-btn { height: 32px; padding: 0 12px; font-size: 12px; }
-.admin-fin-error { margin: 0; font-size: 12px; color: #b91c1c; }
-.admin-fin-month {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 6px;
-}
-.admin-fin-source {
-  font-size: 10px;
-  font-weight: 600;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  padding: 2px 6px;
-  border-radius: 999px;
-  background: var(--cream);
-  color: #64748b;
-}
-.admin-fin-source.is-zoho { background: #e0f2fe; color: #0369a1; }
+.admin-fin-editor-actions .admin-btn { height: 32px; padding: 0 12px; font-size: 12px; flex: 1; }
+.admin-fin-error { margin: 0; font-size: 12px; color: var(--fin-down); }
+
+/* Zoho sync */
 .admin-zoho {
   display: flex;
   align-items: center;
@@ -967,12 +1027,18 @@
   margin-top: 10px;
 }
 .admin-zoho-btn { height: 32px; padding: 0 14px; font-size: 12px; }
-.admin-zoho-status { display: inline-block; margin-top: 10px; font-size: 12px; color: #64748b; }
+.admin-zoho-status { display: inline-block; margin-top: 10px; font-size: 12px; color: var(--fin-muted); }
 .admin-zoho .admin-zoho-status { margin-top: 0; }
-.admin-zoho-status.is-error { color: #b91c1c; }
+.admin-zoho-status.is-error { color: var(--fin-down); }
+
 @media (max-width: 1100px) {
   .admin-fin-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
+@media (max-width: 720px) {
+  .admin-fin-summary { text-align: left; }
+}
 @media (max-width: 560px) {
   .admin-fin-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .admin-fin-summary { column-gap: 18px; }
+  .admin-fin-summary dd { font-size: 17px; }
 }
