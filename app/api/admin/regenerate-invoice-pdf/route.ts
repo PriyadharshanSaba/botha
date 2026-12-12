@@ -79,10 +79,15 @@ export async function POST(req: NextRequest) {
     conditions.push(isNull(invoices.pdfObjectKey));
   }
 
-  const candidates = await drizzle
-    .select()
-    .from(invoices)
-    .where(and(...conditions));
+  // Invoices imported with their original PDF (notes.importedPdf) are the
+  // documents the client actually received — never overwrite them with a
+  // re-render.
+  const candidates = (
+    await drizzle
+      .select()
+      .from(invoices)
+      .where(and(...conditions))
+  ).filter((inv) => inv.notes?.importedPdf !== true);
 
   const stats = {
     dryRun,

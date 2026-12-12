@@ -45,6 +45,11 @@ async function main() {
   const inv = rows[0];
   if (!inv) throw new Error(`invoice not found: ${args.invoice}`);
   console.log(`✓ loaded ${inv.invoiceNumber} (${inv.id})`);
+  if (inv.notes?.importedPdf === true && args.force !== "yes") {
+    throw new Error(
+      `${inv.invoiceNumber} holds the original imported PDF; regenerating would replace it. Pass --force=yes to override.`
+    );
+  }
 
   const html = renderInvoiceHtml({
     invoiceNumber: inv.invoiceNumber,

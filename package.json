@@ -14,7 +14,8 @@
     "grant-subscription": "tsx scripts/grant-subscription.ts",
     "block-meet-hours": "tsx scripts/block-meet-hours.ts",
     "issue-manual-invoice": "tsx scripts/issue-manual-invoice.ts",
-    "regenerate-invoice-pdf": "tsx scripts/regenerate-invoice-pdf.ts"
+    "regenerate-invoice-pdf": "tsx scripts/regenerate-invoice-pdf.ts",
+    "import-manual-invoice": "tsx scripts/import-manual-invoice.ts"
   },
   "dependencies": {
     "@aws-sdk/client-s3": "^3.1054.0",
