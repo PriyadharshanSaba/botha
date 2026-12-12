@@ -8,7 +8,8 @@
  *   issueInvoice()       — called by /api/orders/verify AND the Razorpay webhook.
  *     Assigns the next sequential invoice number via the invoice_counters
  *     table (race-safe via Postgres PK row serialization), flips status to
- *     'issued', and stamps the payment id + issuedAt timestamp.
+ *     'paid' (course purchases are prepaid: Razorpay captured the money before
+ *     we get here), and stamps the payment id + issuedAt timestamp.
  *
  * Both functions are idempotent — replays return existing data, don't
  * double-write, don't bump the counter twice.
@@ -221,7 +222,7 @@ export async function issueInvoice(
       .update(invoices)
       .set({
         invoiceNumber: num,
-        status: "issued",
+        status: "paid",
         issuedAt,
         razorpayPaymentId,
       })

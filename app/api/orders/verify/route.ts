@@ -54,7 +54,7 @@ export async function POST(req: NextRequest) {
     return response;
   }
 
-  // Issue invoice (assigns BV/FY/NNNN number, flips status to 'issued').
+  // Issue invoice (assigns BV/FY/NNNN number, flips status to 'paid').
   const issued = await issueInvoice(razorpay_order_id, razorpay_payment_id);
   const invoiceNumber = issued?.invoiceNumber ?? null;
   if (!issued) {

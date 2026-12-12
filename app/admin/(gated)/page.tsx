@@ -1,4 +1,6 @@
 import { getDashboardStats } from "@/app/lib/admin/stats";
+import { getMonthlyFinance } from "@/app/lib/admin/finance";
+import MonthlyFinanceTiles from "@/app/components/admin/MonthlyFinanceTiles";
 import DailyBarChart from "@/app/components/admin/DailyBarChart";
 import { PLANS } from "@/app/lib/plans";
 
@@ -12,12 +14,14 @@ function planName(id: string) {
 }
 
 export default async function AdminDashboardPage() {
-  const stats = await getDashboardStats();
+  const [stats, finance] = await Promise.all([getDashboardStats(), getMonthlyFinance()]);
 
   return (
     <main>
       <h1 className="admin-h1">Dashboard</h1>
       <p className="admin-sub">Live metrics, excluding test emails.</p>
+
+      <MonthlyFinanceTiles months={finance} />
 
       <section className="admin-metrics">
         <div className="admin-tile">

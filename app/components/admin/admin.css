@@ -807,3 +807,144 @@
   .admin-invoice-line { grid-template-columns: 1fr 1fr; }
   .admin-invoice-line-desc { grid-column: 1 / -1; }
 }
+
+/* ── Invoice paid toggle ─────────────────────────────────────── */
+.admin-paid-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+  font-size: 13px;
+}
+.admin-paid-toggle input {
+  width: 16px;
+  height: 16px;
+  accent-color: #15803d;
+  cursor: pointer;
+}
+.admin-paid-toggle input:disabled { cursor: progress; }
+.admin-paid-yes { color: #15803d; font-weight: 600; }
+.admin-paid-no { color: #b45309; font-weight: 600; }
+.admin-paid-error { color: #b91c1c; font-size: 12px; }
+
+/* ── Income vs expenses tiles ────────────────────────────────── */
+.admin-fin {
+  margin-bottom: 32px;
+  padding: 20px;
+  border: 1px solid #f0ede6;
+  border-radius: 16px;
+  background: linear-gradient(180deg, #fffdf7 0%, #fff 100%);
+}
+.admin-fin-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 16px;
+  flex-wrap: wrap;
+  margin-bottom: 16px;
+}
+.admin-fin-head .admin-h2 { margin: 0 0 4px; }
+.admin-fin-sub { margin: 0; font-size: 12px; color: #64748b; }
+.admin-fin-total {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+}
+.admin-fin-total-label {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--gold);
+}
+.admin-fin-total-value {
+  font-family: 'Playfair Display', serif;
+  font-size: 26px;
+  font-weight: 700;
+}
+.admin-fin-total.is-up .admin-fin-total-value { color: #15803d; }
+.admin-fin-total.is-down .admin-fin-total-value { color: #b91c1c; }
+.admin-fin-grid {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 12px;
+}
+.admin-fin-card {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 14px;
+  border-radius: 12px;
+  background: #fff;
+  border: 1px solid #f0ede6;
+  border-top: 3px solid #cbd5e1;
+}
+.admin-fin-card.is-up { border-top-color: #16a34a; }
+.admin-fin-card.is-down { border-top-color: #dc2626; }
+.admin-fin-month {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--ink);
+}
+.admin-fin-rows { margin: 0; display: flex; flex-direction: column; gap: 4px; }
+.admin-fin-rows > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 12px;
+}
+.admin-fin-rows dt { color: #64748b; }
+.admin-fin-rows dd {
+  margin: 0;
+  font-family: ui-monospace, "SF Mono", Menlo, monospace;
+  color: var(--ink);
+}
+.admin-fin-unpaid dt, .admin-fin-unpaid dd { color: #b45309; font-size: 11px; }
+.admin-fin-missing { color: #94a3b8; font-style: italic; font-family: inherit; }
+.admin-fin-net {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 6px;
+  padding-top: 8px;
+  border-top: 1px dashed #e2e0d8;
+}
+.admin-fin-badge {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #64748b;
+}
+.admin-fin-card.is-up .admin-fin-badge { color: #15803d; }
+.admin-fin-card.is-down .admin-fin-badge { color: #b91c1c; }
+.admin-fin-net-value {
+  font-family: 'Playfair Display', serif;
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--ink);
+}
+.admin-fin-card.is-up .admin-fin-net-value { color: #15803d; }
+.admin-fin-card.is-down .admin-fin-net-value { color: #b91c1c; }
+.admin-fin-edit {
+  align-self: flex-start;
+  padding: 0;
+  border: 0;
+  background: none;
+  font-size: 12px;
+  color: #475569;
+  text-decoration: underline;
+  cursor: pointer;
+}
+.admin-fin-edit:hover { color: var(--ink); }
+.admin-fin-editor { display: flex; flex-direction: column; gap: 6px; }
+.admin-fin-editor .admin-input { height: 34px; font-size: 13px; }
+.admin-fin-editor-actions { display: flex; gap: 6px; }
+.admin-fin-editor-actions .admin-btn { height: 32px; padding: 0 12px; font-size: 12px; }
+.admin-fin-error { margin: 0; font-size: 12px; color: #b91c1c; }
+@media (max-width: 1100px) {
+  .admin-fin-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+@media (max-width: 560px) {
+  .admin-fin-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}

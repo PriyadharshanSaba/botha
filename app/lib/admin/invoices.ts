@@ -1,4 +1,4 @@
-import { and, desc, eq, ne } from "drizzle-orm";
+import { and, desc, eq, inArray, ne } from "drizzle-orm";
 import { db as drizzle } from "@/app/lib/db/connection";
 import { invoices } from "@/app/lib/db/schema";
 import type { InvoiceBuyerType } from "@/app/lib/db/types";
@@ -56,4 +56,19 @@ export async function listInvoices({
     totalPaise: Number(r.totalPaise),
     hasPdf: r.pdfObjectKey !== null,
   }));
+}
+
+/**
+ * Mark an issued invoice paid ('paid') or unpaid ('issued'). Only those two
+ * states toggle — drafts and voided invoices are left untouched.
+ * Returns the new status, or null if no toggleable invoice has that id.
+ */
+export async function setInvoicePaid(id: string, paid: boolean): Promise<"paid" | "issued" | null> {
+  const next = paid ? "paid" : "issued";
+  const updated = await drizzle
+    .update(invoices)
+    .set({ status: next })
+    .where(and(eq(invoices.id, id), inArray(invoices.status, ["issued", "paid"])))
+    .returning({ status: invoices.status });
+  return updated.length === 0 ? null : next;
 }

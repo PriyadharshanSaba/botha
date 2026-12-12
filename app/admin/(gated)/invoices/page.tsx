@@ -1,5 +1,6 @@
 import { listInvoices } from "@/app/lib/admin/invoices";
 import ManualInvoiceForm from "@/app/components/admin/ManualInvoiceForm";
+import InvoicePaidToggle from "@/app/components/admin/InvoicePaidToggle";
 
 function rupees(paise: number) {
   return (paise / 100).toLocaleString("en-IN", {
@@ -39,7 +40,7 @@ export default async function InvoicesPage() {
               <th>Buyer</th>
               <th>GSTIN</th>
               <th>Track</th>
-              <th>Status</th>
+              <th>Paid</th>
               <th className="right">Total</th>
               <th>PDF</th>
             </tr>
@@ -52,7 +53,17 @@ export default async function InvoicesPage() {
                 <td>{r.buyerName}</td>
                 <td className="mono">{r.buyerGstin ?? <span className="muted">—</span>}</td>
                 <td>{r.buyerType === "manual" ? "CFO & services" : "Course"}</td>
-                <td>{r.status}</td>
+                <td>
+                  {r.status === "issued" || r.status === "paid" ? (
+                    <InvoicePaidToggle
+                      invoiceId={r.id}
+                      invoiceLabel={r.invoiceNumber ?? r.id}
+                      paid={r.status === "paid"}
+                    />
+                  ) : (
+                    r.status
+                  )}
+                </td>
                 <td className="right mono">{rupees(r.totalPaise)}</td>
                 <td>
                   {r.hasPdf ? (
